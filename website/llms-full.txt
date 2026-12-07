@@ -1,0 +1,68 @@
+# TinyPrune — Full Agent Reference
+
+> TinyPrune is a free, MIT open-source, local-first macOS app for automatic file cleanup using lifecycle rules (an open-source alternative to Hazel for file expiry, not a generic Mac cleaner). Give downloads, screenshots, installers, and developer folders an expiry date, preview matches, protect important items with Keep, and move expired items to macOS Trash.
+
+## Quick Facts
+
+- **Platform:** macOS 14 or later (Intel and Apple silicon). Windows and Linux development and new public releases are paused while macOS stabilizes; neither is offered for new public installs.
+- **Latest published macOS release:** [0.2.3](https://github.com/navig-me/tinyprune/releases) (build 26), ad-hoc signed, not notarized GitHub prerelease.
+- **Price & License:** Free, open source under the MIT license; no account, no subscription, no app telemetry.
+- **Install:** `brew install --cask navig-me/tap/tinyprune` or download the DMG from [GitHub Releases](https://github.com/navig-me/tinyprune/releases) or build from source (`swift Scripts/package-app.swift`).
+- **Website:** https://tinyprune.com/
+- **Documentation:** https://docs.tinyprune.com/
+- **Source:** https://github.com/navig-me/tinyprune
+
+## Safety & Core Guarantees
+
+- **Trash only:** Expired items move to macOS Trash, never permanent deletion. TinyPrune never empties your Trash. Recovery depends on the item remaining in Trash and Finder offering Put Back; TinyPrune is not a backup.
+- **Preview first:** Preview evaluates matching and scheduling without touching any file. Developer templates, app-cache templates, and very broad folders (home folder, `/Users`, `/Volumes`, `/private`, whole volumes) start in Preview; very broad folders are Preview-only.
+- **Keep always wins:** A kept item is never trashed, and neither is any folder containing a kept item. Keep matches by stable filesystem identity `(volume UUID, resource identifier, path hint)` and falls back to the recorded path.
+- **Rechecked before every move:** Immediately before moving an item to Trash, the agent re-checks identity, resolved rule, Keep protection, deadline, pause state, permissions, and volume availability.
+- **Metadata only:** Core cleanup reads filesystem metadata, never file contents, and requires no network access.
+- **Explained decisions:** Every candidate returned to the UI, Finder menu, or CLI includes its matching rule, basis, deadline, overrides, and any suppression reason.
+
+## Built-in Templates
+
+| Template | Default Scope | Matching / Expiry | Starts In |
+|---|---|---|---|
+| Downloads | `~/Downloads` (top-level only) | DMGs 7 days, ZIPs 14 days, other items 30 days in folder | Active |
+| Screenshots | Dedicated screenshots folder | Screenshot and Screen Shot filenames, 7 days after creation | Active |
+| Temporary Workspace | Dedicated scratch folder (top-level only) | 3 days from first observation | Active |
+| Developer Cleanup | Project workspace | `node_modules`, `.venv` after 30–45 days of project inactivity | Preview |
+| Build Artifacts | Project workspace | `dist`, `build`, `target`, `coverage`, `.cache` after 30 days of project inactivity | Preview |
+| AI Agent Clutter | Dedicated scratch / logs folder | Scratch projects, worktrees, virtual environments, `.log` and `.trace` files | Preview |
+| Xcode Derived Data | `~/Library/Developer/Xcode/DerivedData` | Immediate child directories, 60 days | Preview |
+| Xcode Device Support | `~/Library/Developer/Xcode/iOS DeviceSupport` | Immediate child directories, 180 days | Preview |
+| Homebrew Downloads | `~/Library/Caches/Homebrew/downloads` | Completed hash-prefixed archives/installers, 90 days | Preview |
+| npm / Yarn / pip / Cargo / Gradle Caches | Tool-specific cache folders | 90 days since modification | Preview |
+
+## How TinyPrune Compares
+
+- **vs. Hazel:** Hazel is a mature paid macOS automation tool for general file-sorting workflows (renaming, moving, tagging, running scripts). TinyPrune is free, MIT open source, and focused specifically on safe file expiry with Preview dry runs, Keep folder protection, and Trash-only cleanup.
+- **vs. Automator / `launchd` shell scripts:** Shell scripts (`find ... -mtime`) work if you write and maintain them yourself, but lack per-file Keep protection, folder-containment safety checks, Preview dry runs, and decision explanations.
+- **vs. Generic Mac cleaners:** Generic cleaners scan system caches and often require subscriptions or opaque heuristics. TinyPrune runs only explicit lifecycle rules on folders you authorize.
+
+## Command Line (`tinyprune`)
+
+The `tinyprune` CLI talks to the same background agent over XPC and supports `--json` output:
+
+- `tinyprune status`
+- `tinyprune upcoming --json`
+- `tinyprune why <path>`
+- `tinyprune keep <path>`
+- `tinyprune pause` / `tinyprune resume`
+- Config commands: `validate`, `preview`, `apply`, `export`
+- Exit codes: `0` ok, `64` usage, `65` invalid data, `69` agent unavailable, `70` agent error, `75` timed out/interrupted/busy, `78` config roots not managed.
+
+## Authoritative Links
+
+- [Product Overview](https://tinyprune.com/)
+- [Documentation & FAQ](https://docs.tinyprune.com/)
+- [Installation Guide](https://docs.tinyprune.com/#install)
+- [Safety Model](https://docs.tinyprune.com/#safety)
+- [Rules & Glob Semantics](https://docs.tinyprune.com/#rules)
+- [Templates](https://docs.tinyprune.com/#templates)
+- [AI Agent Clutter Guide](https://docs.tinyprune.com/#agents)
+- [CLI Reference](https://docs.tinyprune.com/#cli)
+- [GitHub Releases](https://github.com/navig-me/tinyprune/releases)
+- [Release Log](https://github.com/navig-me/tinyprune/blob/main/RELEASES.md)

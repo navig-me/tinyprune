@@ -25,7 +25,7 @@
 <meta content="web_standard" name="shell-type"/>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
 <title>TinyPrune: automatic file cleanup rules for macOS</title>
-<meta name="description" content="Free, open-source file cleanup for macOS 14+. Schedule Downloads and developer folders, preview matches, protect files with Keep, and move expired items to Trash."/>
+<meta name="description" content="Free, open-source macOS file cleanup app (MIT). Auto-move old Downloads, screenshots, and node_modules to Trash on a schedule. Preview first, protect with Keep—an open-source Hazel alternative."/>
 <link rel="canonical" href="https://tinyprune.com/"/>
 <link rel="alternate" type="application/atom+xml" title="TinyPrune releases" href="https://github.com/navig-me/tinyprune/releases.atom"/>
 <link rel="alternate" type="text/plain" title="TinyPrune product facts and documentation for agents" href="https://tinyprune.com/llms.txt"/>
@@ -62,6 +62,7 @@
       "name": "TinyPrune",
       "url": "https://tinyprune.com/",
       "operatingSystem": "macOS 14 or later",
+      "softwareVersion": "0.2.3",
       "applicationCategory": "UtilitiesApplication",
       "description": "Free, open-source file lifecycle rules for macOS 14 or later on Intel and Apple silicon. Schedule downloads, screenshots and developer folders by age or project inactivity, preview matches, protect files with Keep, and move expired items to macOS Trash rather than permanently deleting them.",
       "image": "https://tinyprune.com/og.png",
@@ -71,6 +72,76 @@
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "downloadUrl": "https://github.com/navig-me/tinyprune/releases",
       "softwareHelp": "https://docs.tinyprune.com/"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://tinyprune.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does TinyPrune permanently delete files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It moves items to Trash and never empties it. Use Finder's Put Back while available. Keep independent backups."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which platforms can I use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "macOS 14+ on Intel and Apple silicon. Windows and Linux development is paused while we focus on Mac stability."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Free and MIT open source, with no account or subscription."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do my files leave my computer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Cleanup uses local metadata, not file contents. Update checks use the network and can be turned off in Settings."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do installation and updates work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Mac downloads are ad-hoc signed, not notarized, so first launch may need Gatekeeper approval. Direct copies offer confirmed Sparkle updates; Homebrew copies use brew upgrade --cask tinyprune."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I start safely?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Start in Preview, inspect matches and Why explanations, then Keep anything important before activating."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does TinyPrune compare to Hazel or Automator scripts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hazel is a mature paid macOS automation tool for general file-sorting workflows, and Automator or launchd shell scripts work well if you want to write and maintain your own rules. TinyPrune is free, MIT open source, and focused specifically on safe file expiry: every rule supports Preview dry runs, Keep overrides protect files and containing folders, and expired items only move to macOS Trash with an explanation for every decision."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can TinyPrune automatically clean old Downloads, screenshots, or node_modules?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Built-in templates cover ~/Downloads (top-level DMGs after 7 days, ZIPs after 14, other items after 30), macOS screenshots (7 days), and developer folders such as node_modules, .venv, dist, build, target, and Xcode DerivedData after project inactivity. Developer and cache templates start in Preview so you can inspect matches first."
+          }
+        }
+      ]
     }
   ]
 }
@@ -106,6 +177,8 @@
 <details><summary>Do my files leave my computer?</summary><p>No. Cleanup uses local metadata, not file contents. Update checks use the network and can be turned off in Settings. <a href="https://tinyprune.com/privacy">App and website privacy</a>.</p></details>
 <details><summary>How do installation and updates work?</summary><p>Mac downloads are ad-hoc signed, not notarized, so first launch may need Gatekeeper approval. Direct copies offer confirmed Sparkle updates; Homebrew copies use <code>brew upgrade --cask tinyprune</code>. <a href="https://docs.tinyprune.com/#install">Installation guide</a>.</p></details>
 <details><summary>How do I start safely?</summary><p>Start in Preview, inspect matches and Why explanations, then Keep anything important before activating. <a href="https://docs.tinyprune.com/#safety">Safety guide</a>.</p></details>
+<details><summary>How does TinyPrune compare to Hazel or Automator scripts?</summary><p>Hazel is a mature paid macOS automation tool for general file-sorting workflows, and Automator or <code>launchd</code> shell scripts work well if you want to write and maintain your own rules. TinyPrune is free, MIT open source, and focused specifically on safe file expiry: every rule supports Preview dry runs, Keep overrides protect files and containing folders, and expired items only move to macOS Trash with an explanation for every decision.</p></details>
+<details><summary>Can TinyPrune automatically clean old Downloads, screenshots, or node_modules?</summary><p>Yes. Built-in templates cover <code>~/Downloads</code> (top-level DMGs after 7 days, ZIPs after 14, other items after 30), macOS screenshots (7 days), and developer folders such as <code>node_modules</code>, <code>.venv</code>, <code>dist</code>, <code>build</code>, <code>target</code>, and Xcode DerivedData after project inactivity. Developer and cache templates start in Preview so you can inspect matches first. <a href="https://docs.tinyprune.com/#templates">Template reference</a>.</p></details>
 </div></section>
 <section class="closing wrap reveal"><h2>A fresh start for<br><em>your folders.</em></h2><p>Free and open source.</p><div class="closing-actions"><a class="button primary magnetic" href="https://github.com/navig-me/tinyprune/releases">Download for Mac</a></div><p class="install-note">macOS 14+ on Intel &amp; Apple silicon. <a href="https://docs.tinyprune.com/#install">First-launch instructions</a>.</p><div class="closing-links"><a href="https://docs.tinyprune.com/">Docs</a><a href="https://github.com/navig-me/tinyprune">GitHub</a><a href="https://buymeacoffee.com/mihirk">Buy me a coffee <svg class="icon" aria-hidden="true"><use href="#ph-coffee"></use></svg></a></div></section>
 </main><footer class="wrap"><a class="brand" href="/">TinyPrune</a><span>Keep what matters.</span><div><a href="#faq">FAQ</a><a href="https://tinyprune.com/privacy">Privacy</a><a href="https://github.com/navig-me/tinyprune/blob/main/RELEASES.md">Release history</a><a href="https://tinyprune.com/llms.txt">Agent reference</a><a href="https://github.com/navig-me/tinyprune/issues">Support</a><a href="https://buymeacoffee.com/mihirk">Buy me a coffee</a></div></footer>

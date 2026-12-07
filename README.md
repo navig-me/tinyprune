@@ -4,7 +4,7 @@
 [![Latest release](https://img.shields.io/github/v/release/navig-me/tinyprune?include_prereleases&style=for-the-badge&color=4a1f3d&labelColor=302a2e)](https://github.com/navig-me/tinyprune/releases)
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-4a1f3d?style=for-the-badge&logo=apple&logoColor=white&labelColor=302a2e)](https://docs.tinyprune.com/#install)
 
-TinyPrune is a free, MIT-licensed macOS app for automatic file cleanup with expiry rules. Choose folders, preview which downloads, screenshots or developer artifacts will expire, and protect important items with Keep. Eligible items move to **macOS Trash**, never permanent deletion.
+TinyPrune is a free, MIT-licensed macOS app for automatic file cleanup with expiry rules — an open-source Hazel alternative focused on safe file expiration. Choose folders, preview which old Downloads, screenshots, or developer artifacts (`node_modules`, `.venv`, `dist`, `build`, `target`) will expire, and protect important items with Keep. Eligible items move to **macOS Trash**, never permanent deletion.
 
 **macOS 14+ on Intel and Apple silicon.** macOS is the only supported product and the public release focus while it stabilizes. The latest published macOS release is **[0.2.3](https://github.com/navig-me/tinyprune/releases)**, an ad-hoc signed, not notarized GitHub prerelease; see its [release record](https://github.com/navig-me/tinyprune/blob/main/RELEASES.md#023). Windows and Linux development is paused; neither is offered for new public installs.
 
@@ -32,6 +32,17 @@ TinyPrune is a free, MIT-licensed macOS app for automatic file cleanup with expi
 See the [template reference](https://docs.tinyprune.com/#templates) for defaults, cache risks, and excluded folders, or the [AI agent cleanup guide](https://docs.tinyprune.com/#agents) for scratch work and worktree cautions.
 
 Moving files to Trash does **not** immediately free disk space. TinyPrune does not empty Trash or guarantee recovery after you or macOS empty it. It is a lifecycle-rule utility, not a duplicate finder, antivirus, or system optimizer.
+
+## How TinyPrune compares
+
+| | TinyPrune | Hazel | Automator / `launchd` scripts |
+|---|---|---|---|
+| **License & price** | Free, MIT open source | Paid (proprietary) | Free (built into macOS) |
+| **Primary focus** | Safe file expiry to Trash | General file sorting & automation | Custom DIY scripts |
+| **Preview dry run** | Built-in (`Preview` mode) | Rule preview | Manual (`echo` / dry run) |
+| **Keep protection** | Protects item & containing folder | Manual conditions | Manual exclusions |
+| **Deletion behavior** | macOS Trash only | Configurable (Trash or delete) | Depends on script |
+| **Developer templates** | `node_modules`, `.venv`, build & cache presets | Custom rules | Custom scripts |
 
 ## Install
 
