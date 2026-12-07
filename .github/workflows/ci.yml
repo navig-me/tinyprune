@@ -77,7 +77,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-14]
+        runner: [macos-15]
     defaults:
       run:
         working-directory: rust
@@ -124,14 +124,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-14, macos-15, macos-15-intel]
+        runner: [macos-15, macos-15-intel]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      # macOS 14 defaults to Xcode 15.4 (Swift 5); select its installed Swift 6 toolchain.
-      # https://github.com/actions/runner-images/blob/main/images/macos/macos-14-Readme.md
-      - name: Select Xcode 16.2 on deployment-floor runner
-        if: matrix.runner == 'macos-14'
-        run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
       # Compiled modules only; restored by Swift version so a toolchain change never reuses stale objects.
       - name: Cache SwiftPM build products
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
