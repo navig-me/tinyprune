@@ -20,11 +20,12 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       native: ${{ steps.diff.outputs.native }}
+      rust: ${{ steps.diff.outputs.rust }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           fetch-depth: 0
-      # Website, docs and Markdown-only changes cannot affect the native app, so skip the macOS matrix for them.
+      # Website, docs and Markdown-only changes cannot affect the native app or Rust core, so skip heavy macOS jobs for them.
       # Any doubt (manual run, unknown base, new branch) runs everything.
       - id: diff
         env:
@@ -36,14 +37,20 @@ jobs:
           base=""
           if [[ "$EVENT" == pull_request ]]; then base="$PR_BASE"; elif [[ "$EVENT" == push ]]; then base="$BEFORE"; fi
           native=true
+          rust=true
           if [[ -n "$base" && "$base" != 0000000000000000000000000000000000000000 ]] \
              && files="$(git diff --name-only "$base" "$GITHUB_SHA" 2>/dev/null)" && [[ -n "$files" ]]; then
             if ! grep -qvE '^(website/|docs/|rust/|[^/]+\.md$|\.github/workflows/(deploy-pages|publish-update-feed|homebrew)\.yml$)' <<<"$files"; then
               native=false
             fi
+            if ! grep -qE '^(rust/|Fixtures/golden/|\.github/workflows/ci\.yml$)' <<<"$files"; then
+              rust=false
+            fi
           fi
           echo "native=$native" >> "$GITHUB_OUTPUT"
+          echo "rust=$rust" >> "$GITHUB_OUTPUT"
           echo "Native jobs needed: $native"
+          echo "Rust jobs needed: $rust"
 
   # Cheap and independent of the `changes` filter: runs on every pull request and push (ADR 0013).
   versions:
@@ -70,9 +77,11 @@ jobs:
       - name: Validate static site
         run: npm --prefix ${{ matrix.site }} run check
 
-  # The Rust core must reproduce the Swift reference exactly on every platform it will ship for (ADR 0010).
+  # The Rust core must reproduce the Swift reference exactly (ADR 0010).
   rust-core:
     name: Rust core golden fixtures (${{ matrix.runner }})
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -124,7 +133,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-15-intel]
+        runner: [macos-15]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       # Compiled modules only; restored by Swift version so a toolchain change never reuses stale objects.

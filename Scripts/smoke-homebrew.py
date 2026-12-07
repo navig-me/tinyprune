@@ -9,6 +9,7 @@ import plistlib
 import subprocess
 import tempfile
 import threading
+import time
 
 import distribution
 
@@ -34,7 +35,7 @@ def main():
     operational_state = Path.home() / 'Library/Application Support/TinyPrune/state.sqlite3'
     if linked_cli.exists() or linked_cli.is_symlink() or operational_state.exists() or Path('/Applications/TinyPrune.app').exists():
         raise RuntimeError('Runner contains an existing TinyPrune installation or operational state.')
-    environment = dict(os.environ, HOMEBREW_NO_AUTO_UPDATE='1', HOMEBREW_NO_INSTALL_FROM_API='1', HOMEBREW_NO_ANALYTICS='1')
+    environment = dict(os.environ, HOMEBREW_NO_AUTO_UPDATE='1', HOMEBREW_NO_ANALYTICS='1')
     tap = f'local/tinyprune-smoke-{os.environ["GITHUB_RUN_ID"]}-{os.environ["GITHUB_RUN_ATTEMPT"]}'
     cask = tap + '/tinyprune'
     run('brew', '--version', env=environment)
@@ -45,7 +46,14 @@ def main():
         stage.mkdir()
         run('ditto', str(app), str(stage / 'TinyPrune.app'))
         dmg = root / 'TinyPrune.dmg'
-        run('hdiutil', 'create', '-volname', 'TinyPrune smoke', '-srcfolder', str(stage), '-format', 'UDZO', str(dmg))
+        for attempt in range(3):
+            try:
+                run('hdiutil', 'create', '-volname', 'TinyPrune smoke', '-srcfolder', str(stage), '-format', 'UDZO', str(dmg))
+                break
+            except subprocess.CalledProcessError:
+                if attempt == 2:
+                    raise
+                time.sleep(2)
         server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -85,7 +93,7 @@ def main():
             thread.join()
             if tap_created:
                 # No zap: cleanup only this receipt/app/link on the fresh runner.
-                subprocess.run(['brew', 'uninstall', '--cask', '--force', cask], env=environment, timeout=60, check=False)
+                subprocess.run(['brew', 'uninstall', '--cask', '--force', cask], env=environment, timeout=120, check=False)
                 run('brew', 'untap', tap, env=environment)
 
 
