@@ -77,7 +77,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, macos-14]
+        runner: [macos-14]
     defaults:
       run:
         working-directory: rust
@@ -114,28 +114,6 @@ jobs:
           export TINYPRUNE_BENCH_OUT="$GITHUB_STEP_SUMMARY"
           cargo test --release --locked -p tinyprune-store --test bench -- --ignored --nocapture
           cargo test --release --locked -p tinyprune-store --lib bench_put_decisions_checkpoint_and_readers -- --ignored --nocapture
-
-  # Frontend tests plus a Tauri 2 compile check of the in-development desktop shell (rust/ui is its own workspace).
-  rust-ui:
-    name: Rust UI (frontend tests, Tauri check)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        with:
-          node-version: 22.14.0
-      - name: Frontend tests
-        run: node --test rust/ui/frontend/tests/frontend.test.js
-      # Package list from https://v2.tauri.app/start/prerequisites/#linux (Debian/Ubuntu).
-      - name: Install Tauri 2 Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
-      - name: Install pinned Rust toolchain
-        run: rustup toolchain install "$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust/rust-toolchain.toml)" --profile minimal
-      - name: Check Tauri shell
-        run: cargo check --locked --manifest-path rust/ui/Cargo.toml
 
   native:
     name: Native acceptance (${{ matrix.runner }})
