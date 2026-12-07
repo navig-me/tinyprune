@@ -179,7 +179,7 @@ fetch('stats.json').then(r=>r.ok?r.json():Promise.reject()).then(stats=>{
   chip.className='download-chip';
   chip.setAttribute('aria-label',`${total.toLocaleString('en-US')} downloads from GitHub Releases and Homebrew`);
   chip.innerHTML=`<svg class="icon" aria-hidden="true"><use href="#ph-download-simple"></use></svg><strong aria-hidden="true">0</strong><span aria-hidden="true">downloads and counting</span>`;
-  anchor.after(chip);
+  anchor.append(chip);
   const number=chip.querySelector('strong');
   requestAnimationFrame(()=>chip.classList.add('is-in'));
   if(motion.matches){number.textContent=total.toLocaleString('en-US');return;}
