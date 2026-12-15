@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean old node_modules automatically on Mac | TinyPrune</title>
+<meta name="description" content="Free disk space by moving node_modules, .venv and build folders to Trash after a project has been inactive. TinyPrune previews every match first.">
+<link rel="canonical" href="https://tinyprune.com/guides/clean-node-modules-automatically">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#4a1f3d">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TinyPrune">
+<meta property="og:title" content="Clean old node_modules automatically on Mac | TinyPrune">
+<meta property="og:description" content="Free disk space by moving node_modules, .venv and build folders to Trash after a project has been inactive. TinyPrune previews every match first.">
+<meta property="og:url" content="https://tinyprune.com/guides/clean-node-modules-automatically">
+<meta property="og:image" content="https://tinyprune.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clean old node_modules automatically on Mac | TinyPrune">
+<meta name="twitter:description" content="Free disk space by moving node_modules, .venv and build folders to Trash after a project has been inactive. TinyPrune previews every match first.">
+<meta name="twitter:image" content="https://tinyprune.com/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://tinyprune.com/guides/clean-node-modules-automatically#article","headline":"Clean old node_modules folders automatically on Mac","description":"Free disk space by moving node_modules, .venv and build folders to Trash after a project has been inactive. TinyPrune previews every match first.","url":"https://tinyprune.com/guides/clean-node-modules-automatically","mainEntityOfPage":"https://tinyprune.com/guides/clean-node-modules-automatically","inLanguage":"en","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Mihir Khandekar"},"publisher":{"@type":"Organization","name":"TinyPrune","url":"https://tinyprune.com/"},"about":{"@id":"https://tinyprune.com/#software"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tinyprune.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://tinyprune.com/guides/"},{"@type":"ListItem","position":3,"name":"Clean old node_modules folders automatically on Mac","item":"https://tinyprune.com/guides/clean-node-modules-automatically"}]}]}
+</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/guides.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="https://tinyprune.com/" aria-label="TinyPrune home"><img src="https://tinyprune.com/assets/tinyprune-plum.svg" alt="" width="28" height="28">TinyPrune</a><div class="nav-links"><a href="https://tinyprune.com/#how-it-works">How it works</a><a href="https://tinyprune.com/#philosophy">Safety</a><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://github.com/navig-me/tinyprune">GitHub</a></div></nav></header>
+<main id="main" class="wrap guide">
+<p class="guide-crumbs"><a href="https://tinyprune.com/">Home</a> <span aria-hidden="true">/</span> <a href="https://tinyprune.com/guides/">Guides</a></p>
+<h1>Clean old node_modules folders automatically on Mac</h1>
+<p class="guide-lede">Dependencies are the easiest thing to rebuild and the biggest thing in an old project folder. Expire them when the project goes quiet.</p>
+<p class="guide-updated">Last updated <time datetime="2026-12-15">15 December 2026</time></p>
+<div class="guide-answer"><p class="guide-answer-label">Short answer</p><p>Use a TinyPrune rule that matches folders named node_modules and expires them after 30 days of project inactivity. Source folders are not matched, and developer templates always start in Preview. Review the list, Keep any project you still need, then enable the rule. Run npm install to get dependencies back.</p></div>
+<div class="guide-receipt"><p class="guide-receipt-label">The rule</p><dl><div><dt>where</dt><dd>~/Developer/**</dd></div><div><dt>match</dt><dd>Folder named node_modules</dd></div><div><dt>expires</dt><dd>Project inactive for 30 days</dd></div><div><dt>starts in</dt><dd>Preview</dd></div></dl></div>
+<section><h2>Why project inactivity matters</h2><p>The modification time of a <code>node_modules</code> folder shows when you last installed packages, not whether you are still working on the project. A rule based on that time can remove dependencies from a project you touched this morning. TinyPrune's project-inactivity basis looks at activity in the project itself. Git bookkeeping and generated dependency changes do not count as meaningful activity.</p></section>
+<section><h2>Set it up</h2><ol>
+<li>Add your projects folder, such as <code>~/Developer</code>, as a managed folder.</li>
+<li>Apply the Developer Cleanup template for dependencies and build output, or the Build Artifacts template for <code>dist</code>, <code>build</code>, <code>target</code>, <code>coverage</code> and <code>.cache</code> folders after 30 days of project inactivity.</li>
+<li>Both start in Preview. Use Preview matches and the Why inspector to see which folders match and when each would move.</li>
+<li>Add Keep to any project you plan to return to, then enable the rule.</li>
+</ol>
+<p>Rules match by exact name or glob. A glob without a slash matches the item's name at any depth, like a <code>.gitignore</code> line.</p></section>
+<section><h2>Other folders worth expiring</h2><ul>
+<li><code>.venv</code> virtual environments, for example after 45 days of inactivity.</li>
+<li><code>dist</code>, <code>build</code>, <code>target</code>, <code>coverage</code> and <code>.cache</code> output.</li>
+<li>Python caches, which the Developer Cleanup template expires after 7 days without modification.</li>
+</ul><p>The tools that own these folders recreate them on the next install or build. A reinstall needs the network, so check before you travel.</p></section>
+<section><h2>What it will not do</h2><p>TinyPrune does not read file contents, so it does not know which packages a project uses. It moves matching folders to Trash and never deletes permanently. It rechecks Keep, the rule and the deadline right before each move.</p></section>
+<section aria-labelledby="questions"><h2 id="questions">Common questions</h2><h3>Will this delete my source code?</h3><p>The rules match dependency and build folders by name, not source folders. Preview shows every match before you enable cleanup.</p><h3>What if I come back to an old project?</h3><p>Run the install command of your package manager to recreate node_modules. If the folder is still in Trash, Finder can put it back.</p><h3>Does it work for Python virtual environments?</h3><p>Yes. Match .venv the same way, with its own inactivity period.</p></section>
+<aside class="guide-cta" aria-label="Get TinyPrune"><div><h2>Try it in Preview first</h2><p>Free, MIT open source, macOS 14 or later on Intel and Apple silicon. No account.</p></div><div class="guide-cta-actions"><a class="button primary" href="https://github.com/navig-me/tinyprune/releases">Download for Mac</a><code>brew install --cask navig-me/tap/tinyprune</code></div></aside>
+<nav class="guide-related" aria-label="Related guides"><h2>Related guides</h2><ul><li><a href="https://tinyprune.com/guides/clean-xcode-derived-data-automatically">Clean Xcode DerivedData and Device Support automatically</a></li><li><a href="https://tinyprune.com/guides/clean-package-manager-caches-mac">Clean Homebrew, npm, pip, Cargo and Gradle caches on a schedule</a></li><li><a href="https://tinyprune.com/guides/clean-ai-agent-worktrees">Clean up scratch projects, worktrees and logs left by AI coding agents</a></li></ul></nav>
+</main>
+<footer class="wrap"><a class="brand" href="/">TinyPrune</a><span>Keep what matters.</span><div><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://tinyprune.com/privacy">Privacy</a><a href="https://github.com/navig-me/tinyprune/blob/main/RELEASES.md">Release history</a><a href="https://tinyprune.com/llms.txt">Agent reference</a><a href="https://github.com/navig-me/tinyprune/issues">Support</a></div></footer>
+</body>
+</html>

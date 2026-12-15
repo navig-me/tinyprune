@@ -56,14 +56,7 @@ for (const [path, html] of pages) {
     if (/^(?:data:|mailto:|tel:)/i.test(reference)) continue;
     const url = new URL(reference, pageURL(path));
     if (!['https:', 'http:'].includes(url.protocol)) fail(`${path}: unsupported reference ${reference}`);
-    if (url.origin === docsOrigin) {
-      if (url.pathname !== '/') fail(`${path}: unrecognized documentation path ${reference}`);
-      if (url.hash) {
-        const docs = await readFile(new URL('../../docs/index.html', import.meta.url), 'utf8');
-        if (!ids(docs).has(decodeURIComponent(url.hash.slice(1)))) fail(`${path}: missing documentation fragment ${reference}`);
-      }
-      continue;
-    }
+    if (url.origin === docsOrigin) fail(`${path}: documentation moved to ${origin}/docs/, link ${reference} there`);
     if (url.origin !== origin) continue;
     let target = pathForURL(url);
     let info;
@@ -73,7 +66,7 @@ for (const [path, html] of pages) {
       try { await stat(new URL(target, root)); } catch { fail(`${path}: directory has no index ${reference}`); }
     }
     if (url.hash) {
-      const targetHTML = pages.get(target);
+      const targetHTML = pages.get(target) ?? (target.endsWith('.svg') ? await load(target) : undefined);
       if (!targetHTML || !ids(targetHTML).has(decodeURIComponent(url.hash.slice(1)))) fail(`${path}: missing local fragment ${reference}`);
     }
   }
@@ -93,7 +86,7 @@ for (const [path, source] of [['index.html', html], ['privacy.html', privacy]]) 
 for (const id of ['app-data', 'updates', 'website', 'support', 'changes']) {
   if (!ids(privacy).has(id)) fail(`Privacy policy must cover ${id}`);
 }
-for (const host of [docsOrigin, 'https://github.com/navig-me/tinyprune/releases']) {
+for (const host of [`${origin}/docs/`, `${origin}/guides/`, 'https://github.com/navig-me/tinyprune/releases']) {
   if (!tags(html, 'a').some(tag => tag.href === `${host}/` || tag.href === host)) fail(`Landing page must link ${host}`);
 }
 for (const id of ['receipt', 'faq']) {
@@ -107,7 +100,7 @@ const software = nodes.find(node => node['@type'] === 'SoftwareApplication');
 const website = nodes.find(node => node['@type'] === 'WebSite');
 if (software?.['@id'] !== `${origin}/#software` || software?.url !== `${origin}/` || website?.url !== `${origin}/`) fail('Schema must describe the canonical website and software');
 if (software.operatingSystem !== 'macOS 14 or later' || software.offers?.price !== '0' || !software.offers?.priceCurrency) fail('Software schema must reflect the free macOS release');
-if (software.softwareHelp !== `${docsOrigin}/`) fail('Schema must link the published help site');
+if (software.softwareHelp !== `${origin}/docs/`) fail('Schema must link the published help site');
 const download = new URL(software.downloadUrl);
 if (download.origin !== 'https://github.com' || download.username || download.password || download.search || download.hash ||
     !/^\/navig-me\/tinyprune\/releases(?:\/tag\/v\d+\.\d+\.\d+)?\/?$/.test(download.pathname)) {
@@ -126,12 +119,12 @@ if (locations.length !== indexable.size || locations.some(url => !indexable.has(
 const llms = await load('llms.txt');
 if (!llms.startsWith('# TinyPrune')) fail('Agent reference must identify TinyPrune');
 const discoveryLinks = [...llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(([, url]) => new URL(url));
-if (!discoveryLinks.some(url => url.origin === docsOrigin) || !discoveryLinks.some(url => url.href === `${origin}/`)) fail('Agent reference must link the official overview and docs');
-const docsHTML = await readFile(new URL('../../docs/index.html', import.meta.url), 'utf8');
+for (const required of [`${origin}/`, `${origin}/docs/`, `${origin}/guides/`]) if (!discoveryLinks.some(url => url.href === required)) fail(`Agent reference must link ${required}`);
 for (const url of discoveryLinks) {
-  if (url.origin !== origin && url.origin !== docsOrigin) continue;
-  const targetHTML = url.origin === docsOrigin ? docsHTML : pages.get(pathForURL(url));
-  if (!targetHTML || (url.origin === docsOrigin && url.pathname !== '/')) fail(`Agent reference links unknown page ${url.href}`);
+  if (url.origin === docsOrigin) fail(`Agent reference must link ${origin}/docs/, not ${url.href}`);
+  if (url.origin !== origin) continue;
+  const targetHTML = pages.get(pathForURL(url));
+  if (!targetHTML) fail(`Agent reference links unknown page ${url.href}`);
   if (url.hash && !ids(targetHTML).has(decodeURIComponent(url.hash.slice(1)))) fail(`Agent reference links missing fragment ${url.href}`);
 }
 const headers = await load('_headers');
@@ -141,4 +134,55 @@ const socialImage = await readFile(new URL('og.png', root));
 if (socialImage.toString('hex', 0, 8) !== '89504e470d0a1a0a' || socialImage.readUInt32BE(16) !== 1200 || socialImage.readUInt32BE(20) !== 630) fail('Social image must be a 1200x630 PNG');
 for (const tag of meta.filter(tag => ['og:image', 'twitter:image'].includes(tag.property ?? tag.name))) {
   if (tag.content !== `${origin}/og.png`) fail('Social image metadata must reference the published image');
+}
+
+// Documentation lives at /docs/. These invariants carried over from the former docs.tinyprune.com checker.
+const docs = pages.get('docs/index.html') ?? fail('Publish the documentation at docs/index.html');
+const decode = text => text.replace(/&(amp|lt|gt|quot|apos|#39|#x27|nbsp);/g, (_, entity) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", '#x27': "'", nbsp: ' ' })[entity]);
+const text = markup => decode(markup.replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, '').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+const docIds = [...docs.matchAll(/\bid=["']([^"']+)["']/g)].map(([, id]) => id);
+if (docIds.length !== new Set(docIds).size) fail('docs/index.html: duplicate HTML id');
+for (const id of ['start', 'install', 'safety', 'rules', 'preview', 'templates', 'agents', 'finder', 'cli', 'updates', 'cross-platform', 'faq',
+  'download-or-use-homebrew', 'open-tinyprune', 'first-run', 'build-from-source', 'items-go-to-trash', 'keep-wins', 'very-broad-folders', 'pause-and-settings',
+  'activity-and-restoring-items', 'exporting-and-importing-rule-configuration', 'old-node-modules', 'exit-codes', 'manage-rules-as-code', 'template-table']) {
+  if (!docIds.includes(id)) fail(`docs/index.html: missing deep link anchor #${id} (published URLs from docs.tinyprune.com must keep working)`);
+}
+const docsArticle = docs.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1] ?? '';
+for (const [heading] of docsArticle.matchAll(/<h[23]\b[^>]*>/g)) if (!attrs(heading).id) fail('docs/index.html: article headings require static IDs');
+for (const [path] of pages) {
+  if (!path.startsWith('docs/') && !path.startsWith('guides/') && path !== 'hazel-alternative.html') continue;
+  const page = pages.get(path);
+  const description = tags(page, 'meta').find(tag => tag.name === 'description')?.content ?? '';
+  if (description.length < 120 || description.length > 160) fail(`${path}: meta description must be 120-160 characters (${description.length})`);
+  const ld = [...page.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].flatMap(([, json]) => { const data = JSON.parse(json); return data['@graph'] ?? [data]; });
+  const article = ld.find(node => ['TechArticle', 'CollectionPage'].includes(node['@type']));
+  if (!article || article.url !== pageURL(path).href) fail(`${path}: structured data must describe the canonical page URL`);
+  if (path.startsWith('guides/') && path !== 'guides/index.html' || path === 'hazel-alternative.html') {
+    if (!/class="guide-answer"/.test(page)) fail(`${path}: lead with a short answer block`);
+    if (!/<h2 id="questions">/.test(page)) fail(`${path}: needs a visible common-questions section`);
+    if (!/class="guide-cta"/.test(page)) fail(`${path}: needs the download call to action`);
+    if (!tags(page, 'a').some(tag => tag.href === `${origin}/guides/`)) fail(`${path}: link back to the guides hub`);
+  }
+  if (path === 'docs/index.html') {
+    const faq = ld.find(node => node['@type'] === 'FAQPage');
+    const section = docs.match(/<section id="faq"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+    const visible = new Map([...section.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(([, question, answer]) => [text(question), text(answer)]));
+    if (!faq || visible.size !== faq.mainEntity.length) fail('docs/index.html: FAQ schema and visible question counts differ');
+    for (const question of faq.mainEntity) if (visible.get(question.name) !== text(question.acceptedAnswer.text)) fail(`docs/index.html: FAQ schema differs from visible answer: ${question.name}`);
+  }
+}
+const hub = pages.get('guides/index.html') ?? fail('Publish the guides hub at guides/index.html');
+for (const [path] of pages) {
+  if ((path.startsWith('guides/') && path !== 'guides/index.html') || path === 'hazel-alternative.html') {
+    if (!tags(hub, 'a').some(tag => tag.href === pageURL(path).href)) fail(`guides/index.html must link ${path}`);
+    if (!llms.includes(pageURL(path).href)) fail(`llms.txt must list ${pageURL(path).href}`);
+  }
+}
+const docsIcons = new Set(tags(await load('docs/assets/icons.svg'), 'symbol').map(tag => tag.id));
+for (const [, symbol] of (await load('docs/app.js')).matchAll(/icon\('([a-z][a-z0-9-]*)'\)/g)) if (!docsIcons.has(symbol)) fail(`docs/app.js: unknown icon ${symbol}`);
+for (const source of [docs, await load('docs/styles.css'), await load('docs/app.js')]) {
+  if (/(?:fonts\.googleapis\.com|fonts\.gstatic\.com|use\.typekit\.net|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)/i.test(source)) fail('Documentation must not use external font or CDN hosts');
+}
+for (const [, target] of (await load('docs/styles.css')).matchAll(/url\(\s*['"]?([^'")\s]+)['"]?\s*\)/g)) {
+  try { await stat(new URL(target.replace(/^\//, ''), root)); } catch { fail(`docs/styles.css: missing asset ${target}`); }
 }

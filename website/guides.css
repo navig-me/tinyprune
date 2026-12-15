@@ -1,0 +1,47 @@
+/* Search guides and comparison pages, using the shared TinyPrune theme tokens from styles.css. */
+.guide { max-width: 800px; padding-block: 48px 96px; overflow-wrap: break-word; }
+.guide-crumbs { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+.guide-crumbs a { color: var(--plum); font-weight: 600; }
+.guide h1 { font-family: Newsreader, serif; font-size: clamp(34px, 4.6vw, 52px); font-weight: 400; line-height: 1.12; letter-spacing: -.03em; }
+.guide-lede { font-size: 18px; line-height: 1.65; color: var(--muted); margin-top: 18px; max-width: 62ch; }
+.guide-updated { font-size: 12px; color: var(--muted); margin-top: 14px; }
+.guide-answer { margin-top: 32px; padding: 20px 24px; background: var(--tint); border-left: 3px solid var(--plum); border-radius: 0 8px 8px 0; }
+.guide-answer p { margin: 0; font-size: 16px; line-height: 1.7; }
+.guide-answer .guide-answer-label, .guide-receipt-label { font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--plum); font-weight: 700; margin-bottom: 8px; }
+.guide section { margin-top: 48px; }
+.guide h2 { font-family: Newsreader, serif; font-size: 28px; font-weight: 400; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 16px; }
+.guide h3 { font-size: 16px; font-weight: 650; margin: 22px 0 6px; }
+.guide section p, .guide section li { font-size: 16px; line-height: 1.75; max-width: 68ch; }
+.guide section p + p, .guide section ul, .guide section ol, .guide section pre, .guide section table { margin-top: 14px; }
+.guide section ul, .guide section ol { padding-left: 22px; }
+.guide section li + li { margin-top: 8px; }
+.guide section a, .guide-lede a { color: var(--plum); text-decoration: underline; text-underline-offset: 3px; }
+.guide pre { background: var(--subtle); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
+.guide pre code { font-size: 13px; line-height: 1.7; }
+.guide-table { width: 100%; border-collapse: collapse; font-size: 14px; display: block; overflow-x: auto; }
+.guide-table th, .guide-table td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); line-height: 1.55; }
+.guide-table thead th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.guide-table tbody th { font-weight: 650; white-space: nowrap; }
+.guide-receipt { margin-top: 24px; padding: 18px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.guide-receipt dl { display: grid; gap: 0; margin: 0; }
+.guide-receipt dl div { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+.guide-receipt dl div:first-child { border-top: 0; }
+.guide-receipt dt { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.guide-receipt dd { margin: 0; font-size: 15px; }
+.guide-cta { margin-top: 56px; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.guide .guide-cta h2 { font-size: 24px; margin-bottom: 6px; }
+.guide .guide-cta p { font-size: 14px; color: var(--muted); max-width: 44ch; }
+.guide-cta-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.guide-related { margin-top: 40px; }
+.guide .guide-related h2 { font-size: 20px; }
+.guide-related ul, .guide-list { list-style: none; margin: 0; padding: 0; }
+.guide-related li { padding: 10px 0; border-top: 1px solid var(--line); }
+.guide-related a { color: var(--plum); font-weight: 600; }
+.guide-list { margin-top: 36px; }
+.guide-list li { border-top: 1px solid var(--line); }
+.guide-list li:last-child { border-bottom: 1px solid var(--line); }
+.guide-list a { display: grid; gap: 4px; padding: 18px 0; }
+.guide-list strong { font-size: 17px; font-weight: 650; color: var(--plum); }
+.guide-list span { font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 64ch; }
+@media (max-width: 767px) { .guide { padding-block: 32px 64px; } .guide-receipt dl div { grid-template-columns: 1fr; gap: 2px; } .guide-table tbody th { white-space: normal; } }
+.section .guide-list{max-width:860px;margin-top:0}

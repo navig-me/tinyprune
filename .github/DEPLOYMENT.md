@@ -6,7 +6,7 @@ The repository uses Cloudflare Pages Direct Upload from GitHub Actions. This kee
 
 1. Create two **Direct Upload** Pages projects in the same Cloudflare account:
    - `tinyprune` → `tinyprune.com` and `www.tinyprune.com`
-   - `tinyprune-docs` → `docs.tinyprune.com`
+   - `tinyprune-docs` → `docs.tinyprune.com` (redirect only: `docs/_redirects` sends everything to `https://tinyprune.com/docs/`; the documentation itself is published from `website/docs/`)
 2. Add those custom domains in each Pages project and make the DNS records Cloudflare-proxied. Redirect `www.tinyprune.com` to `tinyprune.com` at the Cloudflare zone level.
 3. Create an account-scoped API token with only **Account / Cloudflare Pages / Edit** access. Do not use a Global API Key.
 4. In the GitHub repository, create the `cloudflare-pages-production` Environment. Store the Cloudflare account ID and API token as environment secrets named `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Require a reviewer before production deploys once a maintainer group exists.
@@ -20,7 +20,7 @@ Both sites publish canonical URLs, social metadata, JSON-LD, `robots.txt`, `site
 Current public status: **macOS 0.2.3 (build 26) is the latest published release** (ad-hoc signed, not notarized GitHub prerelease), alongside the separate unsigned Linux x86_64/Windows x86_64 0.2.0 developer previews (`rust-preview-0.2.0`, Rust feed still 0.2.0 build 29). macOS 14+ on Intel and Apple silicon remains the only supported product. Both signed update feeds are live and passed their protected public-verification workflows; the macOS feed lists 0.2.3 (build 26, newest) and retains builds 25, 24, 23 and 22; the Homebrew tap publishes 0.2.3. A real Homebrew upgrade from 0.2.2 to 0.2.3 was observed on the maintainer's Mac; Sparkle in-app installation, Developer ID/notarization and Windows/Linux signing are not verified. 0.2.2 fixed an app crash on launch after a Homebrew upgrade and the "Agent unavailable" screen that went with it (if 0.2.1 crashes on launch, run `brew upgrade --cask tinyprune`). See the [release status documentation](https://docs.tinyprune.com/#releases), [release log](https://github.com/navig-me/tinyprune/blob/main/RELEASES.md#023), and [maintainer runbook](https://github.com/navig-me/tinyprune/blob/main/.github/RELEASING.md) for artifacts, checksums, signing boundaries and remaining acceptance limits. Never hand-edit the signed feeds.
 
 
-After deployment, submit `https://tinyprune.com/sitemap.xml` and `https://docs.tinyprune.com/sitemap.xml` through verified Google Search Console/Bing Webmaster accounts. These require owner access and are not performed by the deployment workflow. Allowing crawlers and publishing `llms.txt` does not guarantee indexing, ranking, or inclusion in model answers; `llms.txt` is advisory, not a search-engine standard. Cloudflare zone-level bot/WAF rules must also permit the desired crawlers.
+After deployment, submit `https://tinyprune.com/sitemap.xml` through verified Google Search Console/Bing Webmaster accounts. These require owner access and are not performed by the deployment workflow. Allowing crawlers and publishing `llms.txt` does not guarantee indexing, ranking, or inclusion in model answers; `llms.txt` is advisory, not a search-engine standard. Cloudflare zone-level bot/WAF rules must also permit the desired crawlers.
 
 ## macOS release setup
 

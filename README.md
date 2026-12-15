@@ -2,7 +2,9 @@
 
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Ftinyprune.com%2Fbadge.json&style=for-the-badge&labelColor=302a2e)](https://github.com/navig-me/tinyprune/releases)
 [![Latest release](https://img.shields.io/github/v/release/navig-me/tinyprune?include_prereleases&style=for-the-badge&color=4a1f3d&labelColor=302a2e)](https://github.com/navig-me/tinyprune/releases)
-[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-4a1f3d?style=for-the-badge&logo=apple&logoColor=white&labelColor=302a2e)](https://docs.tinyprune.com/#install)
+[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-4a1f3d?style=for-the-badge&logo=apple&logoColor=white&labelColor=302a2e)](https://tinyprune.com/docs/#install)
+
+**Give files an expiry date. Expired items move to the Trash, and you can preview every rule first.**
 
 TinyPrune is a free, MIT-licensed macOS app for automatic file cleanup with expiry rules — an open-source Hazel alternative focused on safe file expiration. Choose folders, preview which old Downloads, screenshots, or developer artifacts (`node_modules`, `.venv`, `dist`, `build`, `target`) will expire, and protect important items with Keep. Eligible items move to **macOS Trash**, never permanent deletion.
 
@@ -10,7 +12,19 @@ TinyPrune is a free, MIT-licensed macOS app for automatic file cleanup with expi
 
 <p align="center"><a href="https://tinyprune.com"><picture><source media="(prefers-color-scheme: dark)" srcset="website/assets/screens/preview-dark.png"><img src="website/assets/screens/preview-light.png" alt="TinyPrune Preview showing which files match a rule, when they expire and why" width="900"></picture></a></p>
 
-[Website](https://tinyprune.com/) · [Documentation](https://docs.tinyprune.com/) · [Downloads and release notes](https://github.com/navig-me/tinyprune/releases) · [Report a problem](https://github.com/navig-me/tinyprune/issues)
+[Website](https://tinyprune.com/) · [Documentation](https://tinyprune.com/docs/) · [Downloads and release notes](https://github.com/navig-me/tinyprune/releases) · [Guides](https://tinyprune.com/guides/) · [Report a problem](https://github.com/navig-me/tinyprune/issues)
+
+## Quick start
+
+```sh
+brew install --cask navig-me/tap/tinyprune
+```
+
+1. Open TinyPrune, click **Install background agent**, and approve it in System Settings → General → Login Items & Extensions.
+2. Add a folder you control, such as `~/Downloads`, and pick a template.
+3. Run **Preview matches**, mark anything worth saving with **Keep**, then switch the rule to **Active**.
+
+No Homebrew? Download the DMG from [GitHub Releases](https://github.com/navig-me/tinyprune/releases); early builds are not notarized, so see [Install](#install) for first-launch approval.
 
 - **Trash only.** Items are moved to Trash, never permanently deleted. Items stay in the Trash until you or macOS empty it; use Finder's *Put Back* to restore, if available.
 - **Preview first.** Broad and developer rules start in Preview, and very broad folders (home, `/Users`, `/Volumes`, `/private`, whole volumes) are Preview-only, which schedules and explains matches but never touches a file.
@@ -29,11 +43,24 @@ TinyPrune is a free, MIT-licensed macOS app for automatic file cleanup with expi
 | Build output | `dist`, `build`, `target`, `coverage`, and `.cache` after 30 days of project inactivity | Match generated folders, not your source or release archives. |
 | AI coding-agent leftovers | Dedicated scratch workspace, session logs, edit backups, or debug logs | TinyPrune does not identify which tool created a file. Transcripts and backups may be irreplaceable. |
 
-See the [template reference](https://docs.tinyprune.com/#templates) for defaults, cache risks, and excluded folders, or the [AI agent cleanup guide](https://docs.tinyprune.com/#agents) for scratch work and worktree cautions.
+See the [template reference](https://tinyprune.com/docs/#templates) for defaults, cache risks, and excluded folders, or the [AI agent cleanup guide](https://tinyprune.com/docs/#agents) for scratch work and worktree cautions.
 
 Moving files to Trash does **not** immediately free disk space. TinyPrune does not empty Trash or guarantee recovery after you or macOS empty it. It is a lifecycle-rule utility, not a duplicate finder, antivirus, or system optimizer.
 
+## Guides
+
+- [Automatically delete old Downloads on Mac](https://tinyprune.com/guides/auto-delete-downloads-mac)
+- [Automatically delete old screenshots on Mac](https://tinyprune.com/guides/auto-delete-screenshots-mac)
+- [Clean old `node_modules` folders automatically](https://tinyprune.com/guides/clean-node-modules-automatically)
+- [Clean up after AI coding agents: scratch projects, worktrees and logs](https://tinyprune.com/guides/clean-ai-agent-worktrees)
+- [Clean Xcode DerivedData and Device Support automatically](https://tinyprune.com/guides/clean-xcode-derived-data-automatically)
+- [Clean Homebrew, npm, pip, Cargo and Gradle caches](https://tinyprune.com/guides/clean-package-manager-caches-mac)
+- [Delete files older than 30 days on Mac](https://tinyprune.com/guides/auto-delete-files-older-than-days-mac)
+- [Preview which files a cleanup rule will remove](https://tinyprune.com/guides/preview-before-delete-mac)
+
 ## How TinyPrune compares
+
+See also the [Hazel alternative](https://tinyprune.com/hazel-alternative) page.
 
 | | TinyPrune | Hazel | Automator / `launchd` scripts |
 |---|---|---|---|
@@ -71,7 +98,7 @@ On first launch, approve the background agent under System Settings → General 
 3. Review **Upcoming** and each item's explanation. Mark anything you want to retain **Keep**.
 4. Enable the rule only after the matches and deadlines are right. Pause cleanup whenever needed.
 
-The [installation guide](https://docs.tinyprune.com/#install), [rule guide](https://docs.tinyprune.com/#rules), and [Preview guide](https://docs.tinyprune.com/#preview) explain the workflow. The Finder extension and CLI use the same background agent as the app.
+The [installation guide](https://tinyprune.com/docs/#install), [rule guide](https://tinyprune.com/docs/#rules), and [Preview guide](https://tinyprune.com/docs/#preview) explain the workflow. The Finder extension and CLI use the same background agent as the app.
 
 ### Inspect and protect from the command line
 
@@ -86,7 +113,7 @@ tinyprune pause
 tinyprune resume
 ```
 
-Paths above are examples; use an item inside a folder you already manage. See the [CLI reference](https://docs.tinyprune.com/#cli) for expiry overrides, configuration, JSON output, and exit codes.
+Paths above are examples; use an item inside a folder you already manage. See the [CLI reference](https://tinyprune.com/docs/#cli) for expiry overrides, configuration, JSON output, and exit codes.
 
 ## Build from source
 

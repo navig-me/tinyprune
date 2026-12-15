@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Website: add search guides under tinyprune.com/guides/ (Downloads, screenshots, `node_modules`, AI agent clutter, Xcode DerivedData, package caches, files older than N days, Preview) and a Hazel alternative page, with a keyword line under the homepage heading and a guides section. Move the documentation to tinyprune.com/docs/; docs.tinyprune.com now permanently redirects there (`docs/_redirects`), keeping `#anchor` deep links working. README gains a quick start and guide links.
 - Focus public distribution on macOS while stability work continues. Remove Windows/Linux download buttons and public install promotion; pause new Rust feed publication while retaining historical preview assets and the signed feed for existing installs.
 - Consolidate completed work and pending macOS validation, agent launch-constraint investigation, Windows signing/MSIX research, and Linux desktop acceptance in PLAN.md and the release documentation.
 

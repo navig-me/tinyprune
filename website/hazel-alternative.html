@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hazel alternative for macOS file cleanup | TinyPrune</title>
+<meta name="description" content="TinyPrune is a free, open-source Hazel alternative for expiring old files on a Mac. Rules move expired items to Trash, with Preview and Keep protection.">
+<link rel="canonical" href="https://tinyprune.com/hazel-alternative">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#4a1f3d">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TinyPrune">
+<meta property="og:title" content="Hazel alternative for macOS file cleanup | TinyPrune">
+<meta property="og:description" content="TinyPrune is a free, open-source Hazel alternative for expiring old files on a Mac. Rules move expired items to Trash, with Preview and Keep protection.">
+<meta property="og:url" content="https://tinyprune.com/hazel-alternative">
+<meta property="og:image" content="https://tinyprune.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hazel alternative for macOS file cleanup | TinyPrune">
+<meta name="twitter:description" content="TinyPrune is a free, open-source Hazel alternative for expiring old files on a Mac. Rules move expired items to Trash, with Preview and Keep protection.">
+<meta name="twitter:image" content="https://tinyprune.com/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://tinyprune.com/hazel-alternative#article","headline":"A free, open-source Hazel alternative for file cleanup","description":"TinyPrune is a free, open-source Hazel alternative for expiring old files on a Mac. Rules move expired items to Trash, with Preview and Keep protection.","url":"https://tinyprune.com/hazel-alternative","mainEntityOfPage":"https://tinyprune.com/hazel-alternative","inLanguage":"en","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Mihir Khandekar"},"publisher":{"@type":"Organization","name":"TinyPrune","url":"https://tinyprune.com/"},"about":{"@id":"https://tinyprune.com/#software"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tinyprune.com/"},{"@type":"ListItem","position":2,"name":"A free, open-source Hazel alternative for file cleanup","item":"https://tinyprune.com/hazel-alternative"}]}]}
+</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/guides.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="https://tinyprune.com/" aria-label="TinyPrune home"><img src="https://tinyprune.com/assets/tinyprune-plum.svg" alt="" width="28" height="28">TinyPrune</a><div class="nav-links"><a href="https://tinyprune.com/#how-it-works">How it works</a><a href="https://tinyprune.com/#philosophy">Safety</a><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://github.com/navig-me/tinyprune">GitHub</a></div></nav></header>
+<main id="main" class="wrap guide">
+<p class="guide-crumbs"><a href="https://tinyprune.com/">Home</a></p>
+<h1>A free, open-source Hazel alternative for file cleanup</h1>
+<p class="guide-lede">If you use Hazel mostly to clear out old Downloads, screenshots and build folders, TinyPrune does that one job for free.</p>
+<p class="guide-updated">Last updated <time datetime="2026-12-15">15 December 2026</time></p>
+<div class="guide-answer"><p class="guide-answer-label">Short answer</p><p>TinyPrune is a free, MIT open-source Mac app that gives files an expiry date. Rules move expired items to the Trash, every rule can run in Preview first, and Keep protects what matters. It does not sort, rename or tag files, so choose Hazel if you need those actions.</p></div>
+
+<section><h2>TinyPrune and Hazel at a glance</h2><p>Hazel is a long-established paid Mac app for general folder automation. TinyPrune covers a narrower job: expiring files safely.</p>
+<table class="guide-table"><thead><tr><th scope="col"></th><th scope="col">TinyPrune</th></tr></thead><tbody>
+<tr><th scope="row">Price and license</th><td>Free, MIT open source, no account</td></tr>
+<tr><th scope="row">Main job</th><td>Expire old files and folders on a schedule you set</td></tr>
+<tr><th scope="row">What an expired item does</th><td>Moves to macOS Trash. Never permanent deletion, and it never empties Trash</td></tr>
+<tr><th scope="row">Dry run</th><td>Preview runs matching and scheduling without moving anything</td></tr>
+<tr><th scope="row">Protection</th><td>Keep beats every rule and also protects the folder that contains the item</td></tr>
+<tr><th scope="row">Explanations</th><td>Every decision shows the rule, time basis, deadline and any override</td></tr>
+<tr><th scope="row">Developer folders</th><td>Templates for <code>node_modules</code>, <code>.venv</code>, build output, Xcode and package caches, using project inactivity</td></tr>
+<tr><th scope="row">Interfaces</th><td>Menu bar app, Finder menu and a <code>tinyprune</code> command line with JSON output</td></tr>
+</tbody></table>
+<p>Check Hazel's own documentation for its current features and price. This page describes TinyPrune only.</p></section>
+<section><h2>Choose TinyPrune when</h2><ul>
+<li>You want old Downloads, screenshots, scratch folders or rebuildable developer folders to disappear on their own.</li>
+<li>You want a Preview of every match before a rule is allowed to act.</li>
+<li>You want open source you can read, build and audit.</li>
+<li>You want expiry that follows project activity, such as <code>node_modules</code> after 30 days without work in the project.</li>
+</ul></section>
+<section><h2>Choose Hazel when</h2><ul>
+<li>You need to sort files into folders, rename them, tag them or run scripts on them.</li>
+<li>Your rules depend on file contents or on actions other than moving to Trash.</li>
+</ul><p>TinyPrune reads filesystem metadata only and its single action is moving an expired item to Trash.</p></section>
+<section><h2>Recreate a "delete old files" rule in TinyPrune</h2><p>TinyPrune does not import Hazel rule files, so you recreate each cleanup rule. Most take a minute.</p>
+<ol>
+<li>Install TinyPrune and approve its background agent in System Settings.</li>
+<li>Add the folder as a managed folder, for example <code>~/Downloads</code>.</li>
+<li>Start from a template such as <a href="/guides/auto-delete-downloads-mac">Downloads</a> or <a href="/guides/auto-delete-screenshots-mac">Screenshots</a>, or write your own rule with a name pattern and an age.</li>
+<li>Run <a href="/guides/preview-before-delete-mac">Preview</a> and mark anything you want to keep with Keep.</li>
+<li>Switch the rule to Active.</li>
+</ol></section>
+<section aria-labelledby="questions"><h2 id="questions">Common questions</h2><h3>Is TinyPrune really free?</h3><p>Yes. It is MIT open source with no account and no subscription.</p><h3>Does TinyPrune delete files permanently?</h3><p>No. Expired items move to the macOS Trash, and TinyPrune never empties it. Recovery depends on the item still being in Trash and Finder offering Put Back.</p><h3>Can TinyPrune sort or rename files like Hazel?</h3><p>No. It expires files and folders. It does not sort, rename, tag or run scripts.</p></section>
+<aside class="guide-cta" aria-label="Get TinyPrune"><div><h2>Try it in Preview first</h2><p>Free, MIT open source, macOS 14 or later on Intel and Apple silicon. No account.</p></div><div class="guide-cta-actions"><a class="button primary" href="https://github.com/navig-me/tinyprune/releases">Download for Mac</a><code>brew install --cask navig-me/tap/tinyprune</code></div></aside>
+<nav class="guide-related" aria-label="Related guides"><h2>Related guides</h2><ul><li><a href="https://tinyprune.com/guides/auto-delete-downloads-mac">Automatically delete old Downloads on Mac</a></li><li><a href="https://tinyprune.com/guides/preview-before-delete-mac">Preview which files a cleanup rule will remove, before it runs</a></li><li><a href="https://tinyprune.com/guides/auto-delete-files-older-than-days-mac">Automatically delete files older than 30 days on Mac</a></li></ul></nav>
+</main>
+<footer class="wrap"><a class="brand" href="/">TinyPrune</a><span>Keep what matters.</span><div><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://tinyprune.com/privacy">Privacy</a><a href="https://github.com/navig-me/tinyprune/blob/main/RELEASES.md">Release history</a><a href="https://tinyprune.com/llms.txt">Agent reference</a><a href="https://github.com/navig-me/tinyprune/issues">Support</a></div></footer>
+</body>
+</html>

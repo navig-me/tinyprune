@@ -2,7 +2,51 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://tinyprune.com/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://tinyprune.com/docs/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://tinyprune.com/guides/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://tinyprune.com/hazel-alternative</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://tinyprune.com/guides/auto-delete-downloads-mac</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://tinyprune.com/guides/auto-delete-screenshots-mac</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://tinyprune.com/guides/clean-node-modules-automatically</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://tinyprune.com/guides/clean-ai-agent-worktrees</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://tinyprune.com/guides/clean-xcode-derived-data-automatically</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://tinyprune.com/guides/clean-package-manager-caches-mac</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://tinyprune.com/guides/auto-delete-files-older-than-days-mac</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://tinyprune.com/guides/preview-before-delete-mac</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://tinyprune.com/privacy</loc>

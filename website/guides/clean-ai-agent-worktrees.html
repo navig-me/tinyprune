@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean up after AI coding agents on Mac | TinyPrune</title>
+<meta name="description" content="Coding agents leave scratch projects, git worktrees, virtual environments and logs. Give that output a lifetime with TinyPrune rules and review it in Preview.">
+<link rel="canonical" href="https://tinyprune.com/guides/clean-ai-agent-worktrees">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#4a1f3d">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TinyPrune">
+<meta property="og:title" content="Clean up after AI coding agents on Mac | TinyPrune">
+<meta property="og:description" content="Coding agents leave scratch projects, git worktrees, virtual environments and logs. Give that output a lifetime with TinyPrune rules and review it in Preview.">
+<meta property="og:url" content="https://tinyprune.com/guides/clean-ai-agent-worktrees">
+<meta property="og:image" content="https://tinyprune.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clean up after AI coding agents on Mac | TinyPrune">
+<meta name="twitter:description" content="Coding agents leave scratch projects, git worktrees, virtual environments and logs. Give that output a lifetime with TinyPrune rules and review it in Preview.">
+<meta name="twitter:image" content="https://tinyprune.com/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://tinyprune.com/guides/clean-ai-agent-worktrees#article","headline":"Clean up scratch projects, worktrees and logs left by AI coding agents","description":"Coding agents leave scratch projects, git worktrees, virtual environments and logs. Give that output a lifetime with TinyPrune rules and review it in Preview.","url":"https://tinyprune.com/guides/clean-ai-agent-worktrees","mainEntityOfPage":"https://tinyprune.com/guides/clean-ai-agent-worktrees","inLanguage":"en","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Mihir Khandekar"},"publisher":{"@type":"Organization","name":"TinyPrune","url":"https://tinyprune.com/"},"about":{"@id":"https://tinyprune.com/#software"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tinyprune.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://tinyprune.com/guides/"},{"@type":"ListItem","position":3,"name":"Clean up scratch projects, worktrees and logs left by AI coding agents","item":"https://tinyprune.com/guides/clean-ai-agent-worktrees"}]}]}
+</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/guides.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="https://tinyprune.com/" aria-label="TinyPrune home"><img src="https://tinyprune.com/assets/tinyprune-plum.svg" alt="" width="28" height="28">TinyPrune</a><div class="nav-links"><a href="https://tinyprune.com/#how-it-works">How it works</a><a href="https://tinyprune.com/#philosophy">Safety</a><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://github.com/navig-me/tinyprune">GitHub</a></div></nav></header>
+<main id="main" class="wrap guide">
+<p class="guide-crumbs"><a href="https://tinyprune.com/">Home</a> <span aria-hidden="true">/</span> <a href="https://tinyprune.com/guides/">Guides</a></p>
+<h1>Clean up scratch projects, worktrees and logs left by AI coding agents</h1>
+<p class="guide-lede">Agent sessions create disposable work faster than you remove it. Put that work in one folder and let it expire.</p>
+<p class="guide-updated">Last updated <time datetime="2026-12-15">15 December 2026</time></p>
+<div class="guide-answer"><p class="guide-answer-label">Short answer</p><p>Give your agents one disposable folder, such as ~/agent-scratch, and apply TinyPrune's Temporary Workspace template to it. Items expire 3 days after TinyPrune first sees them. Add Developer Cleanup to your projects folder and a log template where tools write logs. Preview every rule before enabling it.</p></div>
+<div class="guide-receipt"><p class="guide-receipt-label">The rule</p><dl><div><dt>where</dt><dd>~/agent-scratch</dd></div><div><dt>match</dt><dd>Top-level items</dd></div><div><dt>expires</dt><dd>3 days after first observation</dd></div><div><dt>starts in</dt><dd>Active</dd></div></dl></div>
+<section><h2>Four rules that cover most of it</h2><ol>
+<li><strong>One place to work.</strong> Create a folder such as <code>~/agent-scratch</code>, tell your tools to use it for throwaway work, and add it as a managed folder with the Temporary Workspace template. Raise the lifetime if your sessions run longer.</li>
+<li><strong>Rebuildable output.</strong> On your projects folder, apply Developer Cleanup and Build Artifacts. Dependencies and build output expire only after the project has been inactive.</li>
+<li><strong>Debug logs.</strong> Apply AI Agent Debug Logs to the folder where your tools write logs. <code>.log</code> and <code>.trace</code> files expire after 14 days without modification.</li>
+<li><strong>Agent history.</strong> AI Agent Session Logs (60 days) and AI Agent Edit Backups (30 days) suggest <code>~/.claude/projects</code> and <code>~/.claude/file-history</code>. Check where your tool keeps its data and choose that folder. Expired transcripts can no longer be resumed or searched, so Preview first.</li>
+</ol></section>
+<section><h2>Before you enable a rule on worktrees</h2><p>A git worktree can hold uncommitted changes, and age alone does not show that it is abandoned. Preview first and Keep the ones you need. TinyPrune does not manage Git worktree metadata. After a worktree folder goes to Trash, run <code>git worktree prune</code> in the main repository to clear its stale record.</p></section>
+<section><h2>How the matching works</h2><p>TinyPrune does not detect which tool created a file and never inspects file contents. Rules act on where an item lives, its name, its age and project inactivity. That is why a dedicated folder works well: the rule covers exactly what you put there.</p></section>
+<section aria-labelledby="questions"><h2 id="questions">Common questions</h2><h3>Does TinyPrune know which files an AI agent created?</h3><p>No. It reads filesystem metadata only. Point your agents at a folder you chose and put the rule on that folder.</p><h3>Do the templates start active?</h3><p>Temporary Workspace starts Active. Developer, cache and log templates start in Preview.</p><h3>Does moving to Trash free disk space?</h3><p>Not until the Trash is emptied.</p></section>
+<aside class="guide-cta" aria-label="Get TinyPrune"><div><h2>Try it in Preview first</h2><p>Free, MIT open source, macOS 14 or later on Intel and Apple silicon. No account.</p></div><div class="guide-cta-actions"><a class="button primary" href="https://github.com/navig-me/tinyprune/releases">Download for Mac</a><code>brew install --cask navig-me/tap/tinyprune</code></div></aside>
+<nav class="guide-related" aria-label="Related guides"><h2>Related guides</h2><ul><li><a href="https://tinyprune.com/guides/clean-node-modules-automatically">Clean old node_modules folders automatically on Mac</a></li><li><a href="https://tinyprune.com/guides/preview-before-delete-mac">Preview which files a cleanup rule will remove, before it runs</a></li><li><a href="https://tinyprune.com/guides/clean-package-manager-caches-mac">Clean Homebrew, npm, pip, Cargo and Gradle caches on a schedule</a></li></ul></nav>
+</main>
+<footer class="wrap"><a class="brand" href="/">TinyPrune</a><span>Keep what matters.</span><div><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://tinyprune.com/privacy">Privacy</a><a href="https://github.com/navig-me/tinyprune/blob/main/RELEASES.md">Release history</a><a href="https://tinyprune.com/llms.txt">Agent reference</a><a href="https://github.com/navig-me/tinyprune/issues">Support</a></div></footer>
+</body>
+</html>

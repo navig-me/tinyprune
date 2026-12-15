@@ -1,0 +1,5 @@
+# docs.tinyprune.com moved to https://tinyprune.com/docs/ so documentation shares the main domain's authority.
+# A 301 keeps the #fragment of the requested URL in the browser, so old deep links such as /#install still land on the right section.
+/robots.txt https://tinyprune.com/robots.txt 301
+/llms.txt https://tinyprune.com/llms.txt 301
+/* https://tinyprune.com/docs/ 301

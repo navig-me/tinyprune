@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Homebrew, npm, pip and Cargo caches on Mac | TinyPrune</title>
+<meta name="description" content="Expire old Homebrew, npm, Yarn, pip, Cargo and Gradle cache files on a schedule. TinyPrune templates start in Preview and move items to Trash.">
+<link rel="canonical" href="https://tinyprune.com/guides/clean-package-manager-caches-mac">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#4a1f3d">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TinyPrune">
+<meta property="og:title" content="Clean Homebrew, npm, pip and Cargo caches on Mac | TinyPrune">
+<meta property="og:description" content="Expire old Homebrew, npm, Yarn, pip, Cargo and Gradle cache files on a schedule. TinyPrune templates start in Preview and move items to Trash.">
+<meta property="og:url" content="https://tinyprune.com/guides/clean-package-manager-caches-mac">
+<meta property="og:image" content="https://tinyprune.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clean Homebrew, npm, pip and Cargo caches on Mac | TinyPrune">
+<meta name="twitter:description" content="Expire old Homebrew, npm, Yarn, pip, Cargo and Gradle cache files on a schedule. TinyPrune templates start in Preview and move items to Trash.">
+<meta name="twitter:image" content="https://tinyprune.com/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://tinyprune.com/guides/clean-package-manager-caches-mac#article","headline":"Clean Homebrew, npm, pip, Cargo and Gradle caches on a schedule","description":"Expire old Homebrew, npm, Yarn, pip, Cargo and Gradle cache files on a schedule. TinyPrune templates start in Preview and move items to Trash.","url":"https://tinyprune.com/guides/clean-package-manager-caches-mac","mainEntityOfPage":"https://tinyprune.com/guides/clean-package-manager-caches-mac","inLanguage":"en","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Mihir Khandekar"},"publisher":{"@type":"Organization","name":"TinyPrune","url":"https://tinyprune.com/"},"about":{"@id":"https://tinyprune.com/#software"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tinyprune.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://tinyprune.com/guides/"},{"@type":"ListItem","position":3,"name":"Clean Homebrew, npm, pip, Cargo and Gradle caches on a schedule","item":"https://tinyprune.com/guides/clean-package-manager-caches-mac"}]}]}
+</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/guides.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="https://tinyprune.com/" aria-label="TinyPrune home"><img src="https://tinyprune.com/assets/tinyprune-plum.svg" alt="" width="28" height="28">TinyPrune</a><div class="nav-links"><a href="https://tinyprune.com/#how-it-works">How it works</a><a href="https://tinyprune.com/#philosophy">Safety</a><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://github.com/navig-me/tinyprune">GitHub</a></div></nav></header>
+<main id="main" class="wrap guide">
+<p class="guide-crumbs"><a href="https://tinyprune.com/">Home</a> <span aria-hidden="true">/</span> <a href="https://tinyprune.com/guides/">Guides</a></p>
+<h1>Clean Homebrew, npm, pip, Cargo and Gradle caches on a schedule</h1>
+<p class="guide-lede">Package managers keep downloads long after you need them. Expire the old ones and keep the recent ones.</p>
+<p class="guide-updated">Last updated <time datetime="2026-12-15">15 December 2026</time></p>
+<div class="guide-answer"><p class="guide-answer-label">Short answer</p><p>TinyPrune has templates for Homebrew downloads, npm, Yarn Classic, pip, Cargo registry and Gradle caches. Each expires cache files after 90 days without modification and starts in Preview. Choose the actual cache folder on your Mac, review the matches, then enable the rule. The tool re-downloads anything it needs.</p></div>
+
+<section><h2>Cache templates</h2><table class="guide-table"><thead><tr><th scope="col">Template</th><th scope="col">Default folder</th><th scope="col">What matches</th></tr></thead><tbody>
+<tr><td>Homebrew Downloads</td><td><code>~/Library/Caches/Homebrew/downloads</code></td><td>Completed archives and installers, 90 days without modification. Incomplete downloads are excluded</td></tr>
+<tr><td>npm Cache</td><td><code>~/.npm/_cacache</code></td><td>Package cache files, 90 days</td></tr>
+<tr><td>Yarn Classic Cache</td><td><code>~/Library/Caches/Yarn</code></td><td>Yarn 1 cache files, 90 days</td></tr>
+<tr><td>pip Cache</td><td><code>~/Library/Caches/pip</code></td><td>HTTP and wheel cache files, 90 days</td></tr>
+<tr><td>Cargo Registry Cache</td><td><code>~/.cargo/registry/cache</code></td><td><code>.crate</code> files only, 90 days</td></tr>
+<tr><td>Gradle Caches</td><td><code>~/.gradle/caches</code></td><td>Cache files only, 90 days</td></tr></tbody></table>
+<p>The paths are defaults, not discovery. If you changed a tool's configuration, choose and authorize the folder it really uses.</p></section>
+<section><h2>What can go wrong</h2><ul>
+<li>Removing a cache can slow the next build and break offline installs until packages download again.</li>
+<li>Modification age does not prove a cache is unused. Close the owning app and stop builds before enabling the rule.</li>
+<li>pnpm's store varies by configuration and may hold a database, so use <code>pnpm store prune</code> rather than an age rule.</li>
+<li>Yarn 2 and later project caches may be committed to source control, and the templates exclude them.</li>
+</ul></section>
+<section><h2>The tool's own cleaners</h2><p>Most of these tools have their own cleanup commands, such as <code>brew cleanup</code> and <code>pip cache purge</code>. They run when you remember to run them. A TinyPrune rule runs on a schedule, shows a Preview, and moves items to Trash instead of removing them.</p></section>
+<section aria-labelledby="questions"><h2 id="questions">Common questions</h2><h3>Do the cache rules start active?</h3><p>No. App-cache and developer templates always start in Preview.</p><h3>Can TinyPrune manage my whole Library folder?</h3><p>No. Choose specific cache subfolders.</p><h3>Why is there no preset for Docker?</h3><p>Docker volumes and containers may hold data you cannot recreate, so there is no age-based preset.</p></section>
+<aside class="guide-cta" aria-label="Get TinyPrune"><div><h2>Try it in Preview first</h2><p>Free, MIT open source, macOS 14 or later on Intel and Apple silicon. No account.</p></div><div class="guide-cta-actions"><a class="button primary" href="https://github.com/navig-me/tinyprune/releases">Download for Mac</a><code>brew install --cask navig-me/tap/tinyprune</code></div></aside>
+<nav class="guide-related" aria-label="Related guides"><h2>Related guides</h2><ul><li><a href="https://tinyprune.com/guides/clean-node-modules-automatically">Clean old node_modules folders automatically on Mac</a></li><li><a href="https://tinyprune.com/guides/clean-xcode-derived-data-automatically">Clean Xcode DerivedData and Device Support automatically</a></li><li><a href="https://tinyprune.com/guides/preview-before-delete-mac">Preview which files a cleanup rule will remove, before it runs</a></li></ul></nav>
+</main>
+<footer class="wrap"><a class="brand" href="/">TinyPrune</a><span>Keep what matters.</span><div><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://tinyprune.com/privacy">Privacy</a><a href="https://github.com/navig-me/tinyprune/blob/main/RELEASES.md">Release history</a><a href="https://tinyprune.com/llms.txt">Agent reference</a><a href="https://github.com/navig-me/tinyprune/issues">Support</a></div></footer>
+</body>
+</html>

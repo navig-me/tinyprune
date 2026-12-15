@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto-delete old Downloads on Mac | TinyPrune</title>
+<meta name="description" content="Automatically move old files in your Mac Downloads folder to Trash. DMGs after 7 days, ZIPs after 14, everything else after 30, with Preview and Keep.">
+<link rel="canonical" href="https://tinyprune.com/guides/auto-delete-downloads-mac">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#4a1f3d">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TinyPrune">
+<meta property="og:title" content="Auto-delete old Downloads on Mac | TinyPrune">
+<meta property="og:description" content="Automatically move old files in your Mac Downloads folder to Trash. DMGs after 7 days, ZIPs after 14, everything else after 30, with Preview and Keep.">
+<meta property="og:url" content="https://tinyprune.com/guides/auto-delete-downloads-mac">
+<meta property="og:image" content="https://tinyprune.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Auto-delete old Downloads on Mac | TinyPrune">
+<meta name="twitter:description" content="Automatically move old files in your Mac Downloads folder to Trash. DMGs after 7 days, ZIPs after 14, everything else after 30, with Preview and Keep.">
+<meta name="twitter:image" content="https://tinyprune.com/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://tinyprune.com/guides/auto-delete-downloads-mac#article","headline":"Automatically delete old Downloads on Mac","description":"Automatically move old files in your Mac Downloads folder to Trash. DMGs after 7 days, ZIPs after 14, everything else after 30, with Preview and Keep.","url":"https://tinyprune.com/guides/auto-delete-downloads-mac","mainEntityOfPage":"https://tinyprune.com/guides/auto-delete-downloads-mac","inLanguage":"en","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Mihir Khandekar"},"publisher":{"@type":"Organization","name":"TinyPrune","url":"https://tinyprune.com/"},"about":{"@id":"https://tinyprune.com/#software"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tinyprune.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://tinyprune.com/guides/"},{"@type":"ListItem","position":3,"name":"Automatically delete old Downloads on Mac","item":"https://tinyprune.com/guides/auto-delete-downloads-mac"}]}]}
+</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/guides.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="https://tinyprune.com/" aria-label="TinyPrune home"><img src="https://tinyprune.com/assets/tinyprune-plum.svg" alt="" width="28" height="28">TinyPrune</a><div class="nav-links"><a href="https://tinyprune.com/#how-it-works">How it works</a><a href="https://tinyprune.com/#philosophy">Safety</a><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://github.com/navig-me/tinyprune">GitHub</a></div></nav></header>
+<main id="main" class="wrap guide">
+<p class="guide-crumbs"><a href="https://tinyprune.com/">Home</a> <span aria-hidden="true">/</span> <a href="https://tinyprune.com/guides/">Guides</a></p>
+<h1>Automatically delete old Downloads on Mac</h1>
+<p class="guide-lede">Installers and archives pile up in Downloads. Give them an expiry date instead of cleaning the folder by hand.</p>
+<p class="guide-updated">Last updated <time datetime="2026-12-15">15 December 2026</time></p>
+<div class="guide-answer"><p class="guide-answer-label">Short answer</p><p>Add ~/Downloads as a managed folder in TinyPrune and apply the Downloads template. Top-level DMG files move to Trash after 7 days, ZIP files after 14, and other items after 30 days in the folder. Check the matches in Preview, mark files you want with Keep, then activate the rule.</p></div>
+<div class="guide-receipt"><p class="guide-receipt-label">The rule</p><dl><div><dt>where</dt><dd>~/Downloads</dd></div><div><dt>match</dt><dd>Top-level DMG, ZIP and other items</dd></div><div><dt>expires</dt><dd>DMG 7 days, ZIP 14 days, other items 30 days in the folder</dd></div><div><dt>starts in</dt><dd>Active</dd></div></dl></div>
+<section><h2>Set it up in five steps</h2><ol>
+<li>Install TinyPrune: <code>brew install --cask navig-me/tap/tinyprune</code>, or download the DMG from <a href="https://github.com/navig-me/tinyprune/releases">GitHub Releases</a>.</li>
+<li>Open the app and click Install background agent, then approve TinyPrune in System Settings under General, Login Items &amp; Extensions.</li>
+<li>Add <code>~/Downloads</code> as a managed folder and choose the Downloads template.</li>
+<li>Open Preview matches in the rule editor and read the list and the Why explanation for each item.</li>
+<li>Add Keep to anything you want to hold on to, then enable the rule.</li>
+</ol>
+<p>Early macOS builds are ad-hoc signed and not notarized, so the first launch of a direct download needs approval in Privacy &amp; Security. The <a href="https://tinyprune.com/docs/#install">install guide</a> has the steps.</p></section>
+<section><h2>What the Downloads template matches</h2><p>The template acts on top-level items only. A subfolder counts as one item, and TinyPrune does not reach into it to pick files out.</p>
+<table class="guide-table"><thead><tr><th scope="col">Item</th><th scope="col">Moves to Trash after</th></tr></thead><tbody>
+<tr><td>DMG files</td><td>7 days</td></tr><tr><td>ZIP files</td><td>14 days</td></tr><tr><td>Everything else</td><td>30 days in the folder</td></tr></tbody></table>
+<p>The template creates an ordinary rule. Change the times, add patterns, or duplicate it for another folder.</p></section>
+<section><h2>Why Trash and not deletion</h2><p>TinyPrune only moves items to the macOS Trash and never empties it. Use Finder's Put Back while the item is still there. Disk space returns when the Trash is emptied, either by you or by macOS. The app is not a backup, so keep independent copies of anything important.</p></section>
+<section><h2>The Terminal version and its catch</h2><p>You can list old files with <code>find</code>:</p>
+<pre><code>find ~/Downloads -maxdepth 1 -type f -mtime +30 -print</code></pre>
+<p>Adding <code>-delete</code> removes them permanently, bypassing the Trash. The <code>-mtime</code> test also uses modification time, which a download can keep from its original source, so a file you saved today can look old. TinyPrune's rules can use the time an item was first seen in the folder, and each move is rechecked against Keep and the current deadline right before it happens.</p></section>
+<section aria-labelledby="questions"><h2 id="questions">Common questions</h2><h3>Does it clean subfolders inside Downloads?</h3><p>The template looks at top-level items only. A folder in Downloads is treated as one item.</p><h3>Can I change the 7, 14 and 30 day times?</h3><p>Yes. Templates create normal rules that you can edit, pause, duplicate or delete.</p><h3>How do I get a file back?</h3><p>Open the Trash in Finder and use Put Back. TinyPrune does not restore items itself.</p></section>
+<aside class="guide-cta" aria-label="Get TinyPrune"><div><h2>Try it in Preview first</h2><p>Free, MIT open source, macOS 14 or later on Intel and Apple silicon. No account.</p></div><div class="guide-cta-actions"><a class="button primary" href="https://github.com/navig-me/tinyprune/releases">Download for Mac</a><code>brew install --cask navig-me/tap/tinyprune</code></div></aside>
+<nav class="guide-related" aria-label="Related guides"><h2>Related guides</h2><ul><li><a href="https://tinyprune.com/guides/auto-delete-files-older-than-days-mac">Automatically delete files older than 30 days on Mac</a></li><li><a href="https://tinyprune.com/guides/preview-before-delete-mac">Preview which files a cleanup rule will remove, before it runs</a></li><li><a href="https://tinyprune.com/guides/auto-delete-screenshots-mac">Automatically delete old screenshots on Mac</a></li></ul></nav>
+</main>
+<footer class="wrap"><a class="brand" href="/">TinyPrune</a><span>Keep what matters.</span><div><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://tinyprune.com/privacy">Privacy</a><a href="https://github.com/navig-me/tinyprune/blob/main/RELEASES.md">Release history</a><a href="https://tinyprune.com/llms.txt">Agent reference</a><a href="https://github.com/navig-me/tinyprune/issues">Support</a></div></footer>
+</body>
+</html>

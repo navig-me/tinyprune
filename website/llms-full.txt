@@ -9,7 +9,7 @@
 - **Price & License:** Free, open source under the MIT license; no account, no subscription, no app telemetry.
 - **Install:** `brew install --cask navig-me/tap/tinyprune` or download the DMG from [GitHub Releases](https://github.com/navig-me/tinyprune/releases) or build from source (`swift Scripts/package-app.swift`).
 - **Website:** https://tinyprune.com/
-- **Documentation:** https://docs.tinyprune.com/
+- **Documentation:** https://tinyprune.com/docs/
 - **Source:** https://github.com/navig-me/tinyprune
 
 ## Safety & Core Guarantees
@@ -57,12 +57,22 @@ The `tinyprune` CLI talks to the same background agent over XPC and supports `--
 ## Authoritative Links
 
 - [Product Overview](https://tinyprune.com/)
-- [Documentation & FAQ](https://docs.tinyprune.com/)
-- [Installation Guide](https://docs.tinyprune.com/#install)
-- [Safety Model](https://docs.tinyprune.com/#safety)
-- [Rules & Glob Semantics](https://docs.tinyprune.com/#rules)
-- [Templates](https://docs.tinyprune.com/#templates)
-- [AI Agent Clutter Guide](https://docs.tinyprune.com/#agents)
-- [CLI Reference](https://docs.tinyprune.com/#cli)
+- [Documentation & FAQ](https://tinyprune.com/docs/)
+- [Installation Guide](https://tinyprune.com/docs/#install)
+- [Safety Model](https://tinyprune.com/docs/#safety)
+- [Rules & Glob Semantics](https://tinyprune.com/docs/#rules)
+- [Templates](https://tinyprune.com/docs/#templates)
+- [AI Agent Clutter Guide](https://tinyprune.com/docs/#agents)
+- [CLI Reference](https://tinyprune.com/docs/#cli)
+- [Guides](https://tinyprune.com/guides/)
+- [Hazel alternative](https://tinyprune.com/hazel-alternative)
+- [Auto-delete old Downloads](https://tinyprune.com/guides/auto-delete-downloads-mac)
+- [Auto-delete old screenshots](https://tinyprune.com/guides/auto-delete-screenshots-mac)
+- [Clean node_modules automatically](https://tinyprune.com/guides/clean-node-modules-automatically)
+- [Clean up after AI coding agents](https://tinyprune.com/guides/clean-ai-agent-worktrees)
+- [Clean Xcode DerivedData](https://tinyprune.com/guides/clean-xcode-derived-data-automatically)
+- [Clean package manager caches](https://tinyprune.com/guides/clean-package-manager-caches-mac)
+- [Delete files older than N days](https://tinyprune.com/guides/auto-delete-files-older-than-days-mac)
+- [Preview before cleanup](https://tinyprune.com/guides/preview-before-delete-mac)
 - [GitHub Releases](https://github.com/navig-me/tinyprune/releases)
 - [Release Log](https://github.com/navig-me/tinyprune/blob/main/RELEASES.md)

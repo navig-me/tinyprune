@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Xcode DerivedData automatically | TinyPrune</title>
+<meta name="description" content="Move old Xcode DerivedData and iOS DeviceSupport folders to Trash on a schedule. TinyPrune templates start in Preview and explain every match.">
+<link rel="canonical" href="https://tinyprune.com/guides/clean-xcode-derived-data-automatically">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#4a1f3d">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TinyPrune">
+<meta property="og:title" content="Clean Xcode DerivedData automatically | TinyPrune">
+<meta property="og:description" content="Move old Xcode DerivedData and iOS DeviceSupport folders to Trash on a schedule. TinyPrune templates start in Preview and explain every match.">
+<meta property="og:url" content="https://tinyprune.com/guides/clean-xcode-derived-data-automatically">
+<meta property="og:image" content="https://tinyprune.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clean Xcode DerivedData automatically | TinyPrune">
+<meta name="twitter:description" content="Move old Xcode DerivedData and iOS DeviceSupport folders to Trash on a schedule. TinyPrune templates start in Preview and explain every match.">
+<meta name="twitter:image" content="https://tinyprune.com/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://tinyprune.com/guides/clean-xcode-derived-data-automatically#article","headline":"Clean Xcode DerivedData and Device Support automatically","description":"Move old Xcode DerivedData and iOS DeviceSupport folders to Trash on a schedule. TinyPrune templates start in Preview and explain every match.","url":"https://tinyprune.com/guides/clean-xcode-derived-data-automatically","mainEntityOfPage":"https://tinyprune.com/guides/clean-xcode-derived-data-automatically","inLanguage":"en","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Mihir Khandekar"},"publisher":{"@type":"Organization","name":"TinyPrune","url":"https://tinyprune.com/"},"about":{"@id":"https://tinyprune.com/#software"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tinyprune.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://tinyprune.com/guides/"},{"@type":"ListItem","position":3,"name":"Clean Xcode DerivedData and Device Support automatically","item":"https://tinyprune.com/guides/clean-xcode-derived-data-automatically"}]}]}
+</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/guides.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="https://tinyprune.com/" aria-label="TinyPrune home"><img src="https://tinyprune.com/assets/tinyprune-plum.svg" alt="" width="28" height="28">TinyPrune</a><div class="nav-links"><a href="https://tinyprune.com/#how-it-works">How it works</a><a href="https://tinyprune.com/#philosophy">Safety</a><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://github.com/navig-me/tinyprune">GitHub</a></div></nav></header>
+<main id="main" class="wrap guide">
+<p class="guide-crumbs"><a href="https://tinyprune.com/">Home</a> <span aria-hidden="true">/</span> <a href="https://tinyprune.com/guides/">Guides</a></p>
+<h1>Clean Xcode DerivedData and Device Support automatically</h1>
+<p class="guide-lede">Xcode regenerates DerivedData on the next build, so old folders are a safe place to reclaim space.</p>
+<p class="guide-updated">Last updated <time datetime="2026-12-15">15 December 2026</time></p>
+<div class="guide-answer"><p class="guide-answer-label">Short answer</p><p>Add ~/Library/Developer/Xcode/DerivedData as a managed folder and apply TinyPrune's Xcode Derived Data template. Child folders move to Trash after 60 days without modification. A second template covers iOS DeviceSupport after 180 days. Both start in Preview, so review the matches before enabling them.</p></div>
+<div class="guide-receipt"><p class="guide-receipt-label">The rule</p><dl><div><dt>where</dt><dd>~/Library/Developer/Xcode/DerivedData</dd></div><div><dt>match</dt><dd>Immediate child folders</dd></div><div><dt>expires</dt><dd>60 days without modification</dd></div><div><dt>starts in</dt><dd>Preview</dd></div></dl></div>
+<section><h2>The two templates</h2><table class="guide-table"><thead><tr><th scope="col">Template</th><th scope="col">Folder</th><th scope="col">Expires after</th></tr></thead><tbody>
+<tr><td>Xcode Derived Data</td><td><code>~/Library/Developer/Xcode/DerivedData</code></td><td>60 days without modification</td></tr>
+<tr><td>Xcode Device Support</td><td><code>~/Library/Developer/Xcode/iOS DeviceSupport</code></td><td>180 days without modification</td></tr></tbody></table>
+<p>Both match immediate child folders. TinyPrune cannot manage your whole Library folder, so choose these specific subfolders.</p></section>
+<section><h2>Risks to know about</h2><ul>
+<li>Xcode rebuilds DerivedData on the next build, so the first build after cleanup is slower.</li>
+<li>Device symbols come back when you reconnect the matching device. You may need them to symbolicate older crash reports.</li>
+<li>Modification age does not prove a folder is unused. Close Xcode and stop builds before you enable the rule.</li>
+</ul><p>There is no preset for Xcode Archives. Archives hold release builds and dSYM files that you may not be able to recreate.</p></section>
+<section><h2>Compared with deleting it by hand</h2><p>Many guides suggest <code>rm -rf ~/Library/Developer/Xcode/DerivedData</code>. That removes the folder permanently and ignores age. TinyPrune moves only folders past the lifetime you chose to the Trash, and Preview lists them first.</p></section>
+<section aria-labelledby="questions"><h2 id="questions">Common questions</h2><h3>Is it safe to delete DerivedData?</h3><p>Xcode regenerates it, so it is rebuildable. Expect a slower next build. Close Xcode before cleaning.</p><h3>Why does the rule start in Preview?</h3><p>Developer and cache templates always start in Preview so you can inspect matches and explanations first.</p><h3>Does TinyPrune clean Xcode Archives?</h3><p>No preset exists for them because they can hold irreplaceable build products.</p></section>
+<aside class="guide-cta" aria-label="Get TinyPrune"><div><h2>Try it in Preview first</h2><p>Free, MIT open source, macOS 14 or later on Intel and Apple silicon. No account.</p></div><div class="guide-cta-actions"><a class="button primary" href="https://github.com/navig-me/tinyprune/releases">Download for Mac</a><code>brew install --cask navig-me/tap/tinyprune</code></div></aside>
+<nav class="guide-related" aria-label="Related guides"><h2>Related guides</h2><ul><li><a href="https://tinyprune.com/guides/clean-node-modules-automatically">Clean old node_modules folders automatically on Mac</a></li><li><a href="https://tinyprune.com/guides/clean-package-manager-caches-mac">Clean Homebrew, npm, pip, Cargo and Gradle caches on a schedule</a></li><li><a href="https://tinyprune.com/guides/preview-before-delete-mac">Preview which files a cleanup rule will remove, before it runs</a></li></ul></nav>
+</main>
+<footer class="wrap"><a class="brand" href="/">TinyPrune</a><span>Keep what matters.</span><div><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://tinyprune.com/privacy">Privacy</a><a href="https://github.com/navig-me/tinyprune/blob/main/RELEASES.md">Release history</a><a href="https://tinyprune.com/llms.txt">Agent reference</a><a href="https://github.com/navig-me/tinyprune/issues">Support</a></div></footer>
+</body>
+</html>

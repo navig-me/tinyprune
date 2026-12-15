@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto-delete old screenshots on Mac | TinyPrune</title>
+<meta name="description" content="Stop screenshots piling up on your Mac. A TinyPrune rule moves screenshots to Trash 7 days after creation, with Preview first and Keep to protect any you need.">
+<link rel="canonical" href="https://tinyprune.com/guides/auto-delete-screenshots-mac">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#4a1f3d">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TinyPrune">
+<meta property="og:title" content="Auto-delete old screenshots on Mac | TinyPrune">
+<meta property="og:description" content="Stop screenshots piling up on your Mac. A TinyPrune rule moves screenshots to Trash 7 days after creation, with Preview first and Keep to protect any you need.">
+<meta property="og:url" content="https://tinyprune.com/guides/auto-delete-screenshots-mac">
+<meta property="og:image" content="https://tinyprune.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Auto-delete old screenshots on Mac | TinyPrune">
+<meta name="twitter:description" content="Stop screenshots piling up on your Mac. A TinyPrune rule moves screenshots to Trash 7 days after creation, with Preview first and Keep to protect any you need.">
+<meta name="twitter:image" content="https://tinyprune.com/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://tinyprune.com/guides/auto-delete-screenshots-mac#article","headline":"Automatically delete old screenshots on Mac","description":"Stop screenshots piling up on your Mac. A TinyPrune rule moves screenshots to Trash 7 days after creation, with Preview first and Keep to protect any you need.","url":"https://tinyprune.com/guides/auto-delete-screenshots-mac","mainEntityOfPage":"https://tinyprune.com/guides/auto-delete-screenshots-mac","inLanguage":"en","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Mihir Khandekar"},"publisher":{"@type":"Organization","name":"TinyPrune","url":"https://tinyprune.com/"},"about":{"@id":"https://tinyprune.com/#software"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tinyprune.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://tinyprune.com/guides/"},{"@type":"ListItem","position":3,"name":"Automatically delete old screenshots on Mac","item":"https://tinyprune.com/guides/auto-delete-screenshots-mac"}]}]}
+</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/guides.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="https://tinyprune.com/" aria-label="TinyPrune home"><img src="https://tinyprune.com/assets/tinyprune-plum.svg" alt="" width="28" height="28">TinyPrune</a><div class="nav-links"><a href="https://tinyprune.com/#how-it-works">How it works</a><a href="https://tinyprune.com/#philosophy">Safety</a><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://github.com/navig-me/tinyprune">GitHub</a></div></nav></header>
+<main id="main" class="wrap guide">
+<p class="guide-crumbs"><a href="https://tinyprune.com/">Home</a> <span aria-hidden="true">/</span> <a href="https://tinyprune.com/guides/">Guides</a></p>
+<h1>Automatically delete old screenshots on Mac</h1>
+<p class="guide-lede">Most screenshots are useful for a day. A rule that expires them after a week keeps the Desktop clear without a cleanup session.</p>
+<p class="guide-updated">Last updated <time datetime="2026-12-15">15 December 2026</time></p>
+<div class="guide-answer"><p class="guide-answer-label">Short answer</p><p>Point TinyPrune at the folder where your screenshots are saved and apply the Screenshots template. Files named Screenshot or Screen Shot move to Trash 7 days after creation. Preview the matches first, and mark any screenshot you want to hold on to with Keep.</p></div>
+<div class="guide-receipt"><p class="guide-receipt-label">The rule</p><dl><div><dt>where</dt><dd>Your screenshots folder</dd></div><div><dt>match</dt><dd>Filenames starting with Screenshot or Screen Shot</dd></div><div><dt>expires</dt><dd>7 days after creation</dd></div><div><dt>starts in</dt><dd>Active</dd></div></dl></div>
+<section><h2>Give screenshots their own folder</h2><p>macOS saves screenshots to the Desktop by default. A rule on a folder that holds only screenshots is easier to reason about than one on the Desktop. To change the location, press Command-Shift-5, open Options and pick a folder, or use Terminal:</p>
+<pre><code>mkdir -p ~/Screenshots
+defaults write com.apple.screencapture location ~/Screenshots
+killall SystemUIServer</code></pre></section>
+<section><h2>Add the rule</h2><ol>
+<li>In TinyPrune, add your screenshots folder as a managed folder.</li>
+<li>Choose the Screenshots template. It matches filenames starting with Screenshot or Screen Shot, which covers both current and older macOS naming.</li>
+<li>Run Preview matches and read the deadline for each item.</li>
+<li>Use Keep, from the app or the Finder menu, on any screenshot you need for longer.</li>
+<li>Switch the rule to Active.</li>
+</ol>
+<p>Only matching filenames are affected. Other files in the folder are left alone.</p></section>
+<section><h2>Keep a screenshot</h2><p>Control-click the file in Finder and choose Keep from the TinyPrune menu, or run <code>tinyprune keep path/to/file.png</code>. Keep overrides every rule, and a folder that contains a kept item is never moved to Trash.</p></section>
+<section aria-labelledby="questions"><h2 id="questions">Common questions</h2><h3>Does 7 days start when I take the screenshot?</h3><p>The template expires screenshots 7 days after creation. You can edit the rule to use a different age.</p><h3>Will it touch other files on my Desktop?</h3><p>Only if the folder you manage is the Desktop, and then only files whose names match the rule. A dedicated screenshots folder keeps the scope clearer.</p><h3>Are deleted screenshots gone for good?</h3><p>They go to the Trash, where Finder offers Put Back until the Trash is emptied.</p></section>
+<aside class="guide-cta" aria-label="Get TinyPrune"><div><h2>Try it in Preview first</h2><p>Free, MIT open source, macOS 14 or later on Intel and Apple silicon. No account.</p></div><div class="guide-cta-actions"><a class="button primary" href="https://github.com/navig-me/tinyprune/releases">Download for Mac</a><code>brew install --cask navig-me/tap/tinyprune</code></div></aside>
+<nav class="guide-related" aria-label="Related guides"><h2>Related guides</h2><ul><li><a href="https://tinyprune.com/guides/auto-delete-downloads-mac">Automatically delete old Downloads on Mac</a></li><li><a href="https://tinyprune.com/guides/preview-before-delete-mac">Preview which files a cleanup rule will remove, before it runs</a></li><li><a href="https://tinyprune.com/guides/auto-delete-files-older-than-days-mac">Automatically delete files older than 30 days on Mac</a></li></ul></nav>
+</main>
+<footer class="wrap"><a class="brand" href="/">TinyPrune</a><span>Keep what matters.</span><div><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://tinyprune.com/privacy">Privacy</a><a href="https://github.com/navig-me/tinyprune/blob/main/RELEASES.md">Release history</a><a href="https://tinyprune.com/llms.txt">Agent reference</a><a href="https://github.com/navig-me/tinyprune/issues">Support</a></div></footer>
+</body>
+</html>

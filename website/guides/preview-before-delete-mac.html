@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preview which files a cleanup rule will remove | TinyPrune</title>
+<meta name="description" content="See which files an auto-cleanup rule on your Mac will move to Trash before it runs. TinyPrune Preview is a read-only dry run that explains every match.">
+<link rel="canonical" href="https://tinyprune.com/guides/preview-before-delete-mac">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#4a1f3d">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TinyPrune">
+<meta property="og:title" content="Preview which files a cleanup rule will remove | TinyPrune">
+<meta property="og:description" content="See which files an auto-cleanup rule on your Mac will move to Trash before it runs. TinyPrune Preview is a read-only dry run that explains every match.">
+<meta property="og:url" content="https://tinyprune.com/guides/preview-before-delete-mac">
+<meta property="og:image" content="https://tinyprune.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Preview which files a cleanup rule will remove | TinyPrune">
+<meta name="twitter:description" content="See which files an auto-cleanup rule on your Mac will move to Trash before it runs. TinyPrune Preview is a read-only dry run that explains every match.">
+<meta name="twitter:image" content="https://tinyprune.com/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://tinyprune.com/guides/preview-before-delete-mac#article","headline":"Preview which files a cleanup rule will remove, before it runs","description":"See which files an auto-cleanup rule on your Mac will move to Trash before it runs. TinyPrune Preview is a read-only dry run that explains every match.","url":"https://tinyprune.com/guides/preview-before-delete-mac","mainEntityOfPage":"https://tinyprune.com/guides/preview-before-delete-mac","inLanguage":"en","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Mihir Khandekar"},"publisher":{"@type":"Organization","name":"TinyPrune","url":"https://tinyprune.com/"},"about":{"@id":"https://tinyprune.com/#software"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tinyprune.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://tinyprune.com/guides/"},{"@type":"ListItem","position":3,"name":"Preview which files a cleanup rule will remove, before it runs","item":"https://tinyprune.com/guides/preview-before-delete-mac"}]}]}
+</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/guides.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="https://tinyprune.com/" aria-label="TinyPrune home"><img src="https://tinyprune.com/assets/tinyprune-plum.svg" alt="" width="28" height="28">TinyPrune</a><div class="nav-links"><a href="https://tinyprune.com/#how-it-works">How it works</a><a href="https://tinyprune.com/#philosophy">Safety</a><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://github.com/navig-me/tinyprune">GitHub</a></div></nav></header>
+<main id="main" class="wrap guide">
+<p class="guide-crumbs"><a href="https://tinyprune.com/">Home</a> <span aria-hidden="true">/</span> <a href="https://tinyprune.com/guides/">Guides</a></p>
+<h1>Preview which files a cleanup rule will remove, before it runs</h1>
+<p class="guide-lede">A rule is only as safe as your ability to see what it will do. Preview shows that without moving a file.</p>
+<p class="guide-updated">Last updated <time datetime="2026-12-15">15 December 2026</time></p>
+<div class="guide-answer"><p class="guide-answer-label">Short answer</p><p>In TinyPrune, a rule saved in Preview runs matching and scheduling but never moves anything to Trash. Preview matches in the rule editor runs a read-only dry run that is bounded, cancellable and not saved. Each match lists its rule, deadline and explanation, so you can add Keep before you enable cleanup.</p></div>
+
+<section><h2>Two kinds of Preview</h2><ul>
+<li><strong>Preview matches</strong> in the rule editor runs a dry run over the folder. It saves nothing and trashes nothing, and you can cancel it.</li>
+<li><strong>A rule in Preview mode</strong> keeps matching and scheduling items. Upcoming shows what it found and when each item would expire, but no item is moved.</li>
+</ul></section>
+<section><h2>What each match tells you</h2><p>Every decision includes the matching rule, the time basis, the resolved deadline, project context when relevant, any override, and the reason an item is protected or skipped. Preview counts only what cleanup would act on, so items that would be skipped are excluded. A folder with a protected descendant is not listed, and only the top-most match is shown.</p></section>
+<section><h2>A safe order of operations</h2><ol>
+<li>Create the rule in a folder you control.</li>
+<li>Run Preview matches and read the list.</li>
+<li>Add Keep or an expiry override where needed.</li>
+<li>Enable the rule when the list matches what you expect.</li>
+<li>Check Upcoming now and then to see what is next.</li>
+</ol>
+<p>Developer templates, app-cache templates and very broad folders always start in Preview. Rules on very broad folders such as your home folder stay Preview-only.</p></section>
+<section><h2>Checks that still run when a rule is active</h2><p>The index schedules work and never authorizes it. Immediately before a move, the agent rechecks the item's identity, the current rule, Keep, the deadline, pause state, permissions and volume availability. If a check cannot be completed, the item is deferred and retried. Items that are gone, replaced, kept or outside managed folders are skipped.</p></section>
+<section aria-labelledby="questions"><h2 id="questions">Common questions</h2><h3>Does Preview ever move a file?</h3><p>No. Preview never reaches the Trash executor.</p><h3>Does Preview read my file contents?</h3><p>No. TinyPrune reads filesystem metadata only.</p><h3>Can I preview from the command line?</h3><p>You can preview a rules file with tinyprune config preview, which compares it with current rules, and list what is upcoming with tinyprune upcoming.</p></section>
+<aside class="guide-cta" aria-label="Get TinyPrune"><div><h2>Try it in Preview first</h2><p>Free, MIT open source, macOS 14 or later on Intel and Apple silicon. No account.</p></div><div class="guide-cta-actions"><a class="button primary" href="https://github.com/navig-me/tinyprune/releases">Download for Mac</a><code>brew install --cask navig-me/tap/tinyprune</code></div></aside>
+<nav class="guide-related" aria-label="Related guides"><h2>Related guides</h2><ul><li><a href="https://tinyprune.com/guides/auto-delete-downloads-mac">Automatically delete old Downloads on Mac</a></li><li><a href="https://tinyprune.com/guides/clean-node-modules-automatically">Clean old node_modules folders automatically on Mac</a></li><li><a href="https://tinyprune.com/hazel-alternative">A free, open-source Hazel alternative for file cleanup</a></li></ul></nav>
+</main>
+<footer class="wrap"><a class="brand" href="/">TinyPrune</a><span>Keep what matters.</span><div><a href="https://tinyprune.com/guides/">Guides</a><a href="https://tinyprune.com/docs/">Docs</a><a href="https://tinyprune.com/privacy">Privacy</a><a href="https://github.com/navig-me/tinyprune/blob/main/RELEASES.md">Release history</a><a href="https://tinyprune.com/llms.txt">Agent reference</a><a href="https://github.com/navig-me/tinyprune/issues">Support</a></div></footer>
+</body>
+</html>

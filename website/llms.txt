@@ -4,7 +4,7 @@
 
 ## Product facts
 
-- The latest published macOS app is [0.2.3](https://github.com/navig-me/tinyprune/releases), an ad-hoc signed, not notarized GitHub prerelease requiring macOS 14 or later on Intel and Apple silicon. macOS is the only supported product and public release focus. Windows and Linux development and new public releases are paused while macOS stabilizes; neither is offered for new public installs. Historical preview assets and the existing signed Rust feed/key remain intact for installed preview users, not recommended new installs. See [platform scope](https://docs.tinyprune.com/#cross-platform).
+- The latest published macOS app is [0.2.3](https://github.com/navig-me/tinyprune/releases), an ad-hoc signed, not notarized GitHub prerelease requiring macOS 14 or later on Intel and Apple silicon. macOS is the only supported product and public release focus. Windows and Linux development and new public releases are paused while macOS stabilizes; neither is offered for new public installs. Historical preview assets and the existing signed Rust feed/key remain intact for installed preview users, not recommended new installs. See [platform scope](https://tinyprune.com/docs/#cross-platform).
 - 0.2.3 includes Settings version/manual update controls, contextual AI-agent templates, navigation refresh/dashboard reductions and website privacy/FAQ updates. The live macOS Sparkle feed publishes build 26, retaining builds 25, 24, 23 and 22. Protected verification passed for live feed, release notes and DMG authentication with the existing key. This is not production update-installation evidence. Production Sparkle installation, the shipped Settings check, Developer ID/notarization and repeated upgrade/restart stability remain pending; see the [release record](https://github.com/navig-me/tinyprune/blob/main/RELEASES.md#023).
 - Homebrew installs 0.2.3 (build 26); the [direct macOS release](https://github.com/navig-me/tinyprune/releases) is also available. A real Homebrew 0.2.2 → 0.2.3 upgrade recovered to an available agent after one pre-main OS termination (Code Signature Invalid / Launch Constraint Violation). The exact constraint/cause and fix remain unproven; no mitigation shipped. If 0.2.1 crashes on launch, run `brew upgrade --cask tinyprune`; 0.2.2 fixed that separate app crash.
 - Price: free, open source under the MIT license; no subscription.
@@ -23,14 +23,24 @@
 
 - [Official product overview](https://tinyprune.com/): definition, safety model, supported platform and download links.
 - [Product questions and pricing](https://tinyprune.com/#faq): free MIT license, macOS compatibility, installation, update and recovery limits.
-- [Documentation and FAQ](https://docs.tinyprune.com/): product behavior and frequently asked questions.
-- [Install](https://docs.tinyprune.com/#install): current build-from-source instructions and release installation guidance.
-- [Safety](https://docs.tinyprune.com/#safety): Keep protection, Preview and Trash behavior.
-- [Rules](https://docs.tinyprune.com/#rules): scopes, matching and expiry bases.
-- [Developer templates](https://docs.tinyprune.com/#templates): developer cleanup rules.
-- [Prune AI agent clutter](https://docs.tinyprune.com/#agents): expire scratch projects, git worktrees, virtual environments, build output and logs that AI coding agents and LLM tools leave behind.
-- [Command line](https://docs.tinyprune.com/#cli): CLI and configuration commands.
-- [Updates](https://docs.tinyprune.com/#updates): direct-download Sparkle updates, manual downloads and Homebrew upgrade behavior.
+- [Documentation and FAQ](https://tinyprune.com/docs/): product behavior and frequently asked questions.
+- [Install](https://tinyprune.com/docs/#install): current build-from-source instructions and release installation guidance.
+- [Safety](https://tinyprune.com/docs/#safety): Keep protection, Preview and Trash behavior.
+- [Rules](https://tinyprune.com/docs/#rules): scopes, matching and expiry bases.
+- [Developer templates](https://tinyprune.com/docs/#templates): developer cleanup rules.
+- [Prune AI agent clutter](https://tinyprune.com/docs/#agents): expire scratch projects, git worktrees, virtual environments, build output and logs that AI coding agents and LLM tools leave behind.
+- [Command line](https://tinyprune.com/docs/#cli): CLI and configuration commands.
+- [Guides](https://tinyprune.com/guides/): task guides for cleaning a Mac automatically, each starting in Preview.
+- [Hazel alternative](https://tinyprune.com/hazel-alternative): what TinyPrune covers compared with a general automation app, and when that app is the better fit.
+- [Auto-delete old Downloads](https://tinyprune.com/guides/auto-delete-downloads-mac): Downloads template, 7/14/30-day lifetimes.
+- [Auto-delete old screenshots](https://tinyprune.com/guides/auto-delete-screenshots-mac): screenshot rule, 7 days after creation.
+- [Clean node_modules](https://tinyprune.com/guides/clean-node-modules-automatically): dependency folders by project inactivity.
+- [Clean up after AI coding agents](https://tinyprune.com/guides/clean-ai-agent-worktrees): scratch projects, worktrees and logs.
+- [Clean Xcode DerivedData](https://tinyprune.com/guides/clean-xcode-derived-data-automatically): DerivedData and Device Support templates.
+- [Clean package manager caches](https://tinyprune.com/guides/clean-package-manager-caches-mac): Homebrew, npm, Yarn, pip, Cargo and Gradle caches.
+- [Delete files older than N days](https://tinyprune.com/guides/auto-delete-files-older-than-days-mac): Terminal, scripts and TinyPrune compared.
+- [Preview before cleanup](https://tinyprune.com/guides/preview-before-delete-mac): the read-only dry run and pre-move checks.
+- [Updates](https://tinyprune.com/docs/#updates): direct-download Sparkle updates, manual downloads and Homebrew upgrade behavior.
 - [Source code](https://github.com/navig-me/tinyprune): source, issues and contributions.
 - [Product specification](https://github.com/navig-me/tinyprune/blob/main/spec.md): product contract.
 - [Releases](https://github.com/navig-me/tinyprune/releases): release availability.
