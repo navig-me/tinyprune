@@ -110,6 +110,31 @@ struct UnavailableTransport: AgentTransport {
     func request(_ request: AgentRequest) async throws -> AgentResponse { throw AgentClientError.unavailable }
 }
 
+final class LockedValue<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Value
+    init(_ value: Value) { self.value = value }
+    func get() -> Value { lock.withLock { value } }
+    func set(_ newValue: Value) { lock.withLock { value = newValue } }
+}
+
+/// An agent that refuses every request until the job is registered again, like a launchd job whose stale launch
+/// constraint rejects the executable. Only a fresh registration (`StubServices.restartAgent`) lets requests through.
+final class RefusesUntilReregisteredTransport: AgentTransport, @unchecked Sendable {
+    private let base: any AgentTransport
+    private let lock = NSLock()
+    private var reregistered = false
+
+    init(base: any AgentTransport) { self.base = base }
+
+    func markReregistered() { lock.withLock { reregistered = true } }
+
+    func request(_ request: AgentRequest) async throws -> AgentResponse {
+        guard lock.withLock({ reregistered }) else { throw AgentClientError.unavailable }
+        return try await base.request(request)
+    }
+}
+
 /// Real agent for everything except scripted faults: `previewRule` can show truncation and a stalled scan, policy
 /// writes can report a stale revision, and overview loads can fail to prove the model keeps its last good state.
 final class ScriptedTransport: AgentTransport, @unchecked Sendable {
@@ -294,9 +319,14 @@ final class StubServices: AgentSystemServices {
 
     func registerAgent() throws { registerCalls += 1 }
     private(set) var restartCalls = 0
-    func restartAgent() async throws { restartCalls += 1 }
-    func reconcileAgentAfterUpdate() async throws -> Bool { false }
-    func kickstartAgent() async -> Bool { true }
+    private(set) var kickstartCalls = 0
+    /// Runs when the job is registered again, so a transport can start answering like a freshly built launchd job.
+    var onRestart: (@Sendable () -> Void)?
+    func restartAgent() async throws { restartCalls += 1; onRestart?() }
+    /// What `reconcileAgentAfterUpdate` reports: true means the job was just registered, like the first launch after an upgrade.
+    var reconcileRegisters = false
+    func reconcileAgentAfterUpdate() async throws -> Bool { reconcileRegisters }
+    func kickstartAgent(replacingRunningJob: Bool) async -> Bool { kickstartCalls += 1; return true }
     func openLoginItems() {}
     func setLaunchAtLogin(_ enabled: Bool) throws { launchesAtLogin = enabled }
 }

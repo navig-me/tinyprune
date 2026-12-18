@@ -146,8 +146,9 @@ package protocol AgentSystemServices: AnyObject {
     var agentStatus: SMAppService.Status { get }
     func registerAgent() throws
     func restartAgent() async throws
-    /// Restarts the launchd job with a bounded timeout, without blocking the main actor.
-    func kickstartAgent() async -> Bool
+    /// Starts the launchd job with a bounded timeout, without blocking the main actor. Without `replacingRunningJob`
+    /// a running agent is left alone; with it the running process is stopped and started again.
+    func kickstartAgent(replacingRunningJob: Bool) async -> Bool
     func reconcileAgentAfterUpdate() async throws -> Bool
     func openLoginItems()
     var launchesAtLogin: Bool { get }
@@ -170,17 +171,20 @@ package final class SMAppSystemServices: AgentSystemServices {
             agent.unregister { @Sendable _ in continuation.resume() }
         }
         try launchAgent.register()
-        // Registration alone can leave launchd's job throttled after repeated spawn failures; start it now.
-        _ = await kickstartAgent()
+        // Registration alone can leave launchd's job throttled after repeated spawn failures; start it now. Never
+        // replace a running agent here: registration already started it, and stopping that process costs launchd's
+        // 10 s respawn back-off (measured: it turned an immediate start into a 10 s wait).
+        _ = await kickstartAgent(replacingRunningJob: false)
     }
 
-    /// `launchctl kickstart -k` restarts the job and clears launchd's crash back-off. The app is not sandboxed.
-    package func kickstartAgent() async -> Bool {
+    /// `launchctl kickstart` starts the job and clears launchd's crash back-off; `-k` also replaces a running process.
+    /// The app is not sandboxed.
+    package func kickstartAgent(replacingRunningJob: Bool) async -> Bool {
         await Task.detached(priority: .userInitiated) {
             await withCheckedContinuation { continuation in
                 let process = Process()
                 process.executableURL = URL(fileURLWithPath: "/bin/launchctl")
-                process.arguments = ["kickstart", "-k", "gui/\(getuid())/com.navig-me.tinyprune.agent"]
+                process.arguments = ["kickstart"] + (replacingRunningJob ? ["-k"] : []) + ["gui/\(getuid())/com.navig-me.tinyprune.agent"]
                 process.standardOutput = FileHandle.nullDevice
                 process.standardError = FileHandle.nullDevice
                 let timeout = Task<Void, Never> { [weak process] in
@@ -312,6 +316,12 @@ package final class AgentViewModel: ObservableObject {
     private static let onboardingKey = "onboardingCompleted"
     private static let attentionSeenKey = "attentionSeenAt"
     private static let maxPolicyAttempts = 3
+    /// How long launchd needs, after the first refused spawn of a freshly registered job, before registering the job
+    /// again builds a constraint that matches. Measured on macOS 27 with ad-hoc builds: a second registration 0 s or
+    /// 5 s after the first still failed, 12 s and 25 s after it started the agent immediately. Rounded up for margin.
+    package static let defaultLaunchConstraintRefresh: TimeInterval = 15
+    private let launchConstraintRefresh: TimeInterval
+    private var lastRegistration: Date?
 
     package init(
         transport: any AgentTransport = TinyPruneAgentClient(),
@@ -319,8 +329,10 @@ package final class AgentViewModel: ObservableObject {
         services: any AgentSystemServices = SMAppSystemServices(),
         postsNotifications: Bool = true,
         defaults: UserDefaults = .standard,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date = { Date() },
+        launchConstraintRefresh: TimeInterval = AgentViewModel.defaultLaunchConstraintRefresh
     ) {
+        self.launchConstraintRefresh = launchConstraintRefresh
         self.transport = transport
         self.probeTransport = probeTransport
         self.services = services
@@ -352,10 +364,14 @@ package final class AgentViewModel: ObservableObject {
         return false
     }
 
-    /// Before the first load, make sure the agent actually answers. After `brew upgrade` launchd can keep a job that
-    /// fails to spawn (exit 78) for a long time, so one re-registration is not enough. Escalate, cheapest first:
-    /// kickstart the job (also resets launchd's crash throttle), re-register it, kickstart again. At most one cycle a
-    /// minute, and never once an overview is cached.
+    /// Before the first load, make sure the agent actually answers. After an upgrade launchd can keep a job that
+    /// fails to spawn (exit 78) for a long time. The usual cause is that ad-hoc signed builds pin the agent's code
+    /// hash: the first spawn after the executable changed is refused with a launch-constraint violation, and the
+    /// constraint of that job never recovers (measured: it kept failing for 45 s). Registering the job again
+    /// builds a fresh constraint and starts at once, so that is the first step; waiting out launchd's 10 s
+    /// respawn throttle or kickstarting the stale job only delays it. If the agent still does not answer,
+    /// kickstart the job (it also resets the crash throttle). At most one cycle a minute, and never once an
+    /// overview is cached.
     private func waitUntilAgentAnswers() async {
         guard overview == nil, registrationStatus == .enabled else { return }
         if await agentAnswers() { return }
@@ -365,13 +381,17 @@ package final class AgentViewModel: ObservableObject {
         repairedAgentThisSession = true
         defer { startupNote = nil }
         startupNote = "Starting the background agent after the update…"
-        _ = await services.kickstartAgent()
-        if await agentAnswers(within: 6) { return }
-        startupNote = "Registering the background agent again…"
+        // Registering again straight after the first refused spawn is refused too. Give launchd the time it needs,
+        // and let the agent answer on its own if it can.
+        if let registered = lastRegistration {
+            let remaining = launchConstraintRefresh - now().timeIntervalSince(registered)
+            if remaining > 0, await agentAnswers(within: remaining) { return }
+        }
         _ = try? await services.restartAgent()
-        if await agentAnswers(within: 10) { return }
+        lastRegistration = now()
+        if await agentAnswers(within: 8) { return }
         startupNote = "Still starting. Restarting the background agent…"
-        _ = await services.kickstartAgent()
+        _ = await services.kickstartAgent(replacingRunningJob: true)
         _ = await agentAnswers(within: 10)
     }
 
@@ -516,6 +536,7 @@ package final class AgentViewModel: ObservableObject {
                 if !reconciledAgentThisSession {
                     reconciledAgentThisSession = true
                     if (try? await services.reconcileAgentAfterUpdate()) == true {
+                        lastRegistration = now()
                         registrationStatus = services.agentStatus
                     }
                 }
