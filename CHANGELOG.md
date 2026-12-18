@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.5 - 2026-12-18
+
 - Faster background agent recovery after an upgrade. macOS refuses the first launch of the agent after its executable changed (ad-hoc signed builds are pinned by code hash), which is the "Launch Constraint Violation" crash report seen after upgrades; that first refusal is unavoidable and harmless. The app used to take about 40 s to recover because it replaced the freshly registered agent with `launchctl kickstart -k` (starting a 10 s back-off) and registered it again too early. It now registers the agent again once macOS has had time to refresh (15 s), no longer stops a freshly started agent, and the agent answered after about 21 s in a local 0.2.3 to 0.2.4 swap test (about 37-52 s before). Not measured: a real Homebrew or Sparkle upgrade.
 
 ## 0.2.4 - 2026-12-18
