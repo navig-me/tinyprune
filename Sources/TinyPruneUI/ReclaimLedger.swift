@@ -30,21 +30,23 @@ package func ledgerBytes(_ bytes: Int64) -> String {
     ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
 }
 
+/// Shows the real value on first appearance. Only an increase that happens while the number is on screen animates;
+/// counting up from zero on every visit made stored data look like it was still loading.
 private struct LedgerNumber: View {
     let value: Int64
     var isSize = true
     @Environment(\.accessibilityReduceMotion) private var reduced
-    @State private var displayed: Double = 0
-    @State private var appeared = false
+    @State private var displayed: Double
+
+    init(value: Int64, isSize: Bool = true) {
+        self.value = value
+        self.isSize = isSize
+        _displayed = State(initialValue: Double(value))
+    }
 
     var body: some View {
         CountUp(value: displayed, bytes: isSize)
             .font(Typography.display(size: 38, relativeTo: .largeTitle))
-            .onAppear {
-                guard !appeared else { return }
-                appeared = true
-                withAnimation(reduced ? nil : .easeOut(duration: 0.65)) { displayed = Double(value) }
-            }
             .onChange(of: value) { old, new in
                 withAnimation(!reduced && new > old ? .easeOut(duration: 0.45) : nil) { displayed = Double(new) }
             }
@@ -56,9 +58,9 @@ struct ReclaimLedger: View {
     @EnvironmentObject private var model: AgentViewModel
     @EnvironmentObject private var router: AppRouter
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduced
     let overview: AgentOverviewSnapshot
-    @State private var movedPulse = false
+    /// Observed directly so a measurement batch re-renders this panel and nothing else.
+    @ObservedObject var store: LedgerSizeStore
 
     private var measurementID: [String] { model.activeUpcomingByDeadline.prefix(100).map(AgentViewModel.ledgerKey) }
     private var moving: Bool {
@@ -70,21 +72,22 @@ struct ReclaimLedger: View {
         // Derived once per evaluation: the width-adaptive layout below instantiates each cell twice.
         let active = model.activeUpcomingByDeadline
         let cutoff = model.currentDate.addingTimeInterval(86_400)
-        let soonEstimate = ScheduledLedgerEstimate(items: active.filter { $0.explanation.scheduledAt <= cutoff }, sizes: model.ledgerSizes, failures: model.ledgerSizeFailures)
-        let scheduled = ScheduledLedgerEstimate(items: active, sizes: model.ledgerSizes, failures: model.ledgerSizeFailures)
+        let soonEstimate = ScheduledLedgerEstimate(items: active.filter { $0.explanation.scheduledAt <= cutoff }, sizes: store.sizes, failures: store.failures)
+        let scheduled = ScheduledLedgerEstimate(items: active, sizes: store.sizes, failures: store.failures)
+        let isMoving = moving
         return VStack(alignment: .leading, spacing: 14) {
             ViewThatFits(in: .horizontal) {
                 if !typeSize.isAccessibilitySize {
                     HStack(alignment: .top, spacing: 0) {
                         movedCell.frame(minWidth: 230, maxWidth: .infinity, alignment: .leading)
-                        soonCell(soonEstimate).frame(minWidth: 195, maxWidth: .infinity, alignment: .leading)
+                        soonCell(soonEstimate, moving: isMoving).frame(minWidth: 195, maxWidth: .infinity, alignment: .leading)
                         scheduledCell(scheduled).frame(minWidth: 195, maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 VStack(alignment: .leading, spacing: 20) {
                     movedCell
                     Divider()
-                    soonCell(soonEstimate)
+                    soonCell(soonEstimate, moving: isMoving)
                     Divider()
                     scheduledCell(scheduled)
                 }
@@ -98,36 +101,22 @@ struct ReclaimLedger: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PrunePalette.row, in: RoundedRectangle(cornerRadius: PruneDesign.Radius.panel))
-        .overlay { RoundedRectangle(cornerRadius: PruneDesign.Radius.panel).strokeBorder(PrunePalette.plum.opacity(0.09)) }
-        .pruneEntrance()
+        .pruneSurface()
         .task(id: measurementID) { await model.measureLedgerSizes() }
-        .task(id: movedPulse) {
-            guard movedPulse else { return }
-            try? await Task.sleep(for: .milliseconds(650))
-            withAnimation(reduced ? nil : .easeOut(duration: 0.4)) { movedPulse = false }
-        }
-        .onChange(of: overview.reclaimed?.lifetimeItems) { old, new in
-            if let old, let new, new > old { withAnimation(reduced ? nil : .easeIn(duration: 0.15)) { movedPulse = true } }
-        }
     }
 
     private var movedCell: some View {
         VStack(alignment: .leading, spacing: 7) {
             Text("Moved to Trash").font(Typography.body(size: 13, weight: .semibold)).foregroundStyle(PrunePalette.safe)
             if let summary = overview.reclaimed, summary.lifetimeItems > 0 {
-                if summary.itemsWithKnownSize > 0 { LedgerNumber(value: summary.lifetimeBytes) }
+                if summary.itemsWithKnownSize > 0 {
+                    LedgerNumber(value: summary.lifetimeBytes)
+                        .help(summary.itemsWithKnownSize < summary.lifetimeItems ? "Sizes are tracked only for items moved since this version." : "")
+                }
                 else { Text("Size not tracked").font(Typography.panelTitle).foregroundStyle(.secondary) }
                 Text("\(summary.lifetimeItems.formatted()) items" + (summary.firstMovedAt.map { " since \($0.formatted(.dateTime.month(.abbreviated).day()))" } ?? ""))
                     .font(Typography.body(size: 13))
-                if summary.weekItems > 0 {
-                    Text(summary.weekBytes > 0 ? "This week: \(summary.weekItems) items, \(ledgerBytes(summary.weekBytes)) tracked" : "This week: \(summary.weekItems) items")
-                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                }
                 sparkline(summary.days)
-                if summary.itemsWithKnownSize < summary.lifetimeItems {
-                    Text("Sizes tracked since this update").font(.caption2).foregroundStyle(.secondary)
-                }
             } else if overview.reclaimed == nil {
                 Text("History unavailable").font(Typography.panelTitle)
             } else {
@@ -136,23 +125,15 @@ struct ReclaimLedger: View {
         }
         .padding(.trailing, 18)
         .padding(8)
-        .background(PrunePalette.plum.opacity(movedPulse ? 0.12 : 0), in: RoundedRectangle(cornerRadius: PruneDesign.Radius.row))
         .accessibilityElement(children: .combine)
     }
 
-    private func soonCell(_ soonEstimate: ScheduledLedgerEstimate) -> some View {
+    private func soonCell(_ soonEstimate: ScheduledLedgerEstimate, moving: Bool) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             Text(model.unreadyRoots.isEmpty ? "Moving soon" : "Scheduled soon").font(Typography.body(size: 13, weight: .semibold))
             LedgerNumber(value: Int64(model.activeSoonCount), isSize: false)
-            Text("in the next 24 hours").font(.subheadline).foregroundStyle(.secondary)
+            Text(moving ? "Moving now" : "in the next 24 hours").font(.subheadline).foregroundStyle(moving ? PrunePalette.plum : .secondary)
             sizeLine(soonEstimate)
-            if moving {
-                TimelineView(.animation(minimumInterval: 1, paused: reduced)) { context in
-                    Label("Moving now", systemImage: "arrow.right.circle")
-                        .font(.caption).foregroundStyle(PrunePalette.plum)
-                        .opacity(reduced ? 1 : 0.7 + 0.3 * sin(context.date.timeIntervalSinceReferenceDate * 2))
-                }
-            }
         }
         .padding(8).padding(.trailing, 12)
         .accessibilityElement(children: .combine)
@@ -164,35 +145,27 @@ struct ReclaimLedger: View {
             LedgerNumber(value: Int64(model.activeCount), isSize: false)
             Text("under Active rules").font(.subheadline).foregroundStyle(.secondary)
             sizeLine(scheduled)
-            Text("Size from up to 100 sampled items.").font(.caption).foregroundStyle(.secondary)
+                .help("Size is measured from up to 100 sampled items.")
         }
         .padding(8)
         .accessibilityElement(children: .combine)
     }
 
+    /// Always one line tall, so a measurement arriving never moves the content below it.
     @ViewBuilder private func sizeLine(_ estimate: ScheduledLedgerEstimate) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if estimate.bytes != nil || !estimate.pending {
+        Group {
+            if estimate.items == 0 {
+                Color.clear
+            } else if estimate.pending {
+                RoundedRectangle(cornerRadius: PruneDesign.Radius.control)
+                    .fill(PrunePalette.plum.opacity(0.08))
+                    .frame(width: 100, height: 14)
+                    .accessibilityLabel("Measuring size")
+            } else {
                 Text(estimate.sizeText).font(Typography.body(size: 13, weight: .semibold)).foregroundStyle(.secondary)
             }
-            if estimate.pending {
-                TimelineView(.animation(minimumInterval: 0.1, paused: reduced)) { context in
-                    RoundedRectangle(cornerRadius: PruneDesign.Radius.control)
-                        .fill(PrunePalette.plum.opacity(0.08))
-                        .overlay {
-                            if !reduced {
-                                GeometryReader { geometry in
-                                    Rectangle().fill(PrunePalette.plum.opacity(0.08))
-                                        .frame(width: 28)
-                                        .offset(x: CGFloat(context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.4) / 1.4) * (geometry.size.width + 28) - 28)
-                                }
-                                .clipShape(RoundedRectangle(cornerRadius: PruneDesign.Radius.control))
-                            }
-                        }
-                        .frame(width: 100, height: 16)
-                }.accessibilityLabel("Measuring size")
-            }
         }
+        .frame(minHeight: 18, alignment: .leading)
     }
 
     private func sparkline(_ days: [AgentReclaimedDay]) -> some View {

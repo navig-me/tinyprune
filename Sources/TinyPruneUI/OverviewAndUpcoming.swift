@@ -65,11 +65,6 @@ struct OverviewPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 7) {
-                        Image(systemName: needsAttention || overview.policy.globallyPaused || model.pruningHaltedReason != nil || !model.unreadyRoots.isEmpty ? "pause.circle" : "checkmark.circle")
-                            .foregroundStyle(needsAttention || overview.policy.globallyPaused || model.pruningHaltedReason != nil || !model.unreadyRoots.isEmpty ? PrunePalette.caution : PrunePalette.safe)
-                        Text("On this Mac").font(.caption).foregroundStyle(.secondary)
-                    }
                     Text(headline)
                         .font(Typography.headline)
                         .accessibilityAddTraits(.isHeader)
@@ -84,7 +79,7 @@ struct OverviewPage: View {
                     }
                 }
 
-                ReclaimLedger(overview: overview)
+                ReclaimLedger(overview: overview, store: model.ledgerStore)
 
                 VStack(alignment: .leading, spacing: 0) {
                     SectionTitle("Managed places").padding(.bottom, 12)
@@ -95,16 +90,10 @@ struct OverviewPage: View {
                     ForEach(places) { root in
                         let rules = overview.policy.rules.filter { $0.scope.path == root.path || $0.scope.path.hasPrefix(root.path + "/") }
                         HStack(alignment: .firstTextBaseline) {
-                            Image(systemName: "folder")
-                                .font(.system(size: 22, weight: .light))
-                                .foregroundStyle(PrunePalette.plum)
-                                .frame(width: 34)
-                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(root.displayName).font(Typography.body(size: 14, weight: .semibold))
                                 Text(rules.isEmpty ? "No rules yet" : "\(rules.count) lifecycle rule\(rules.count == 1 ? "" : "s")")
                                     .font(.subheadline).foregroundStyle(.secondary)
-                                    .contentTransition(.numericText())
                                     .help(rules.map { "\($0.name): \(ConfigPlan.durationDescription($0.lifetime.seconds))" }.joined(separator: "\n"))
                                 PathText(path: root.path)
                             }
@@ -115,8 +104,7 @@ struct OverviewPage: View {
                                 }
                             }
                         }
-                        .padding(.vertical, 8)
-                        .pruneHover()
+                        .padding(.vertical, 10)
                         .accessibilityElement(children: .combine)
                         Divider()
                     }
@@ -128,8 +116,7 @@ struct OverviewPage: View {
                         PruneEmptyState(title: "Nothing waiting", message: "Items appear here once they have a deadline.", symbol: "clock.badge.checkmark")
                     }
                     ForEach(nextItems.prefix(3)) { item in
-                        HStack {
-                            DeadlineRing(deadline: item.explanation.scheduledAt, basis: item.explanation.basisDate, now: model.currentDate, preview: item.explanation.disposition == .preview)
+                        HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(displayName(item.explanation.candidateIdentity.pathHint))
                                 PathText(path: item.explanation.candidateIdentity.pathHint)
@@ -138,8 +125,7 @@ struct OverviewPage: View {
                             if item.explanation.disposition == .preview { Pill(text: "Preview", color: PrunePalette.caution) }
                             Text(relativeDay(item.explanation.scheduledAt, now: model.currentDate)).foregroundStyle(.secondary)
                         }
-                        .padding(.vertical, 4)
-                        .pruneHover()
+                        .padding(.vertical, 6)
                         .accessibilityElement(children: .combine)
                     }
                     if (nextIsPreviewOnly ? model.previewCount : model.activeCount) > 3 {
@@ -151,9 +137,6 @@ struct OverviewPage: View {
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
-                .padding(20)
-                .background(PrunePalette.row, in: RoundedRectangle(cornerRadius: PruneDesign.Radius.panel))
-                .overlay { RoundedRectangle(cornerRadius: PruneDesign.Radius.panel).strokeBorder(PrunePalette.plum.opacity(0.07)) }
             }
             .padding(32)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -282,10 +265,10 @@ struct UpcomingPage: View {
                     Text("Active").tag(Optional(ScheduledDisposition.active))
                     Text("Preview").tag(Optional(ScheduledDisposition.preview))
                 }.pickerStyle(.segmented)
-                Text("\((loadedFilter == filterKey ? totalCount : 0).formatted()) scheduled items").font(.subheadline).foregroundStyle(.secondary)
+                Text(loadedFilter == filterKey ? "\(totalCount.formatted()) scheduled items" : "Loading…").font(.subheadline).foregroundStyle(.secondary)
                 if let pageFailure { Text(pageFailure).foregroundStyle(PrunePalette.caution) }
                 ScheduleReadinessNotice()
-                if items.isEmpty {
+                if items.isEmpty, loadedFilter == filterKey {
                     PruneEmptyState(
                         title: !model.unreadyRoots.isEmpty ? "No published schedules to show" : "Nothing scheduled",
                         message: !model.unreadyRoots.isEmpty
@@ -314,7 +297,6 @@ struct UpcomingPage: View {
                                 .accessibilityLabel("Why will \(displayName(item.explanation.candidateIdentity.pathHint)) be pruned?")
                                 .accessibilityValue("\(item.explanation.candidateIdentity.pathHint), \(item.explanation.matchedRuleName), \(item.explanation.scheduledAt.formatted(date: .abbreviated, time: .shortened)), \(item.explanation.disposition == .preview ? "Preview" : "Active")")
                                 .accessibilityAddTraits(router.inspectedItemID == item.id ? [.isSelected] : [])
-                                .pruneEntrance(index)
                                 .transition(.opacity)
                                 Divider()
                             }
@@ -370,7 +352,7 @@ struct UpcomingPage: View {
             }
         }
         .pruneAnimation(value: router.inspectedItemID)
-        .task(id: "\(filterKey)/\(model.refreshedAt?.timeIntervalSinceReferenceDate ?? 0)") {
+        .task(id: "\(filterKey)/\(model.scheduleVersion)") {
             await loadPage(reset: true)
         }
     }
@@ -382,14 +364,14 @@ struct UpcomingPage: View {
         }
         let generation = pageGeneration
         let requestedFilter = filterKey
-        let requestedRefresh = model.refreshedAt
+        let requestedVersion = model.scheduleVersion
         loading = true
         pageFailure = nil
         defer { if generation == pageGeneration { loading = false } }
         do {
             let page = try await model.upcomingPage(ruleID: router.upcomingRuleFilter, disposition: mode, after: reset ? nil : cursor)
             guard !Task.isCancelled, generation == pageGeneration,
-                  requestedFilter == filterKey, requestedRefresh == model.refreshedAt else { return }
+                  requestedFilter == filterKey, requestedVersion == model.scheduleVersion else { return }
             if reset { pageItems = page.items }
             else {
                 var existing = Set(pageItems.map(\.id))
@@ -400,7 +382,7 @@ struct UpcomingPage: View {
             totalCount = page.totalCount
         } catch {
             guard !Task.isCancelled, generation == pageGeneration,
-                  requestedFilter == filterKey, requestedRefresh == model.refreshedAt else { return }
+                  requestedFilter == filterKey, requestedVersion == model.scheduleVersion else { return }
             pageFailure = error.localizedDescription
         }
     }
@@ -506,7 +488,7 @@ package struct WhyInspectorContent: View {
     @State private var loadGeneration = UUID()
 
     private var refreshIdentity: String {
-        "\(item.id)/\(item.explanation)/\(model.overview?.policy.revision ?? 0)/\(model.refreshedAt?.timeIntervalSinceReferenceDate ?? 0)"
+        "\(item.id)/\(item.explanation)/\(model.overview?.policy.revision ?? 0)"
     }
 
     private var path: String { item.explanation.candidateIdentity.pathHint }

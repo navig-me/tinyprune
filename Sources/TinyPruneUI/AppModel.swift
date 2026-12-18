@@ -238,6 +238,13 @@ package final class SMAppSystemServices: AgentSystemServices {
 }
 
 @MainActor
+package final class LedgerSizeStore: ObservableObject {
+    @Published package fileprivate(set) var sizes: [String: AgentViewModel.ItemSize] = [:]
+    @Published package fileprivate(set) var failures: Set<String> = []
+    package init() {}
+}
+
+@MainActor
 package final class AgentViewModel: ObservableObject {
     @Published package private(set) var overview: AgentOverviewSnapshot? {
         didSet {
@@ -245,8 +252,14 @@ package final class AgentViewModel: ObservableObject {
             activeUpcoming = upcoming.filter { $0.explanation.disposition == .active }
             activeUpcomingByDeadline = activeUpcoming.sorted { $0.explanation.scheduledAt < $1.explanation.scheduledAt }
             previewUpcoming = upcoming.filter { $0.explanation.disposition == .preview }
+            // The overview carries only a bounded sample of upcoming items, so a change deeper in the schedule shows up
+            // only in its counters. Any difference counts; an identical overview (the common refresh) does not.
+            if oldValue != overview { scheduleVersion &+= 1 }
         }
     }
+    /// Changes only when the overview really changed. Pages key their reloads on this, never on
+    /// the time of the last refresh, so a refresh that found nothing new leaves what is on screen untouched.
+    package private(set) var scheduleVersion = 0
     @Published package private(set) var activity: [AgentActivityItem] = []
     @Published package private(set) var settings = AgentSettings.default
     @Published package private(set) var hasLoadedSettings = false
@@ -256,7 +269,9 @@ package final class AgentViewModel: ObservableObject {
     @Published package private(set) var isLoading = false
     /// Why the last refresh failed. The previous good `overview` is kept while this is set.
     @Published package private(set) var connectionIssue: String?
-    @Published package private(set) var refreshedAt: Date?
+    /// Time of the last successful refresh. Deliberately not `@Published`: a refresh that changed nothing must not
+    /// re-evaluate every visible page.
+    package private(set) var refreshedAt: Date?
     @Published package private(set) var registrationStatus: SMAppService.Status = .notRegistered
     /// Set by the application when the updater has stopped pruning (an update is offered, downloaded, or installing).
     @Published package var pruningHaltedReason: String?
@@ -269,8 +284,10 @@ package final class AgentViewModel: ObservableObject {
     /// Failure of the last menu-bar or quick action, shown where the action was offered.
     @Published package private(set) var actionError: String?
     @Published private var attentionSeenAt: Date?
-    @Published package private(set) var ledgerSizes: [String: ItemSize] = [:]
-    @Published package private(set) var ledgerSizeFailures: Set<String> = []
+    /// Measured sizes live in their own object so a measurement batch re-renders only the ledger.
+    package let ledgerStore = LedgerSizeStore()
+    package var ledgerSizes: [String: ItemSize] { ledgerStore.sizes }
+    package var ledgerSizeFailures: Set<String> { ledgerStore.failures }
 
     /// First load failure or a lost connection with nothing cached.
     package var errorMessage: String? { overview == nil ? connectionIssue : nil }
@@ -521,7 +538,7 @@ package final class AgentViewModel: ObservableObject {
     /// requests and republishes state while the new page is first being laid out. State fresher than `staleAfter`
     /// is left alone (the background timer and app activation keep it honest); older state reloads once the
     /// transition has settled.
-    package func refreshAfterNavigation(staleAfter: TimeInterval = 10, settleDelay: Duration = .milliseconds(400)) async {
+    package func refreshAfterNavigation(staleAfter: TimeInterval = 30, settleDelay: Duration = .milliseconds(400)) async {
         if let refreshedAt, connectionIssue == nil, now().timeIntervalSince(refreshedAt) < staleAfter { return }
         try? await Task.sleep(for: settleDelay)
         guard !Task.isCancelled else { return }
@@ -816,6 +833,8 @@ package final class AgentViewModel: ObservableObject {
         for start in stride(from: 0, to: missing.count, by: 4) {
             guard !Task.isCancelled else { return }
             let batch = missing[start..<min(start + 4, missing.count)]
+            var measured: [String: ItemSize] = [:]
+            var failed: [String] = []
             await withTaskGroup(of: (String, ItemSize?).self) { group in
                 for item in batch {
                     let key = Self.ledgerKey(item)
@@ -827,10 +846,12 @@ package final class AgentViewModel: ObservableObject {
                 }
                 for await (key, result) in group {
                     guard !Task.isCancelled else { group.cancelAll(); continue }
-                    if let result { ledgerSizes[key] = result }
-                    else { ledgerSizeFailures.insert(key) }
+                    if let result { measured[key] = result } else { failed.append(key) }
                 }
             }
+            // One publish per batch, not one per item.
+            if !measured.isEmpty { ledgerStore.sizes.merge(measured) { _, new in new } }
+            if !failed.isEmpty { ledgerStore.failures.formUnion(failed) }
         }
     }
 

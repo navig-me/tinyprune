@@ -68,7 +68,27 @@ public struct RuleScope: Hashable, Codable, Sendable {
     }
 
     public static func normalized(_ path: String) -> String {
-        URL(fileURLWithPath: path).standardizedFileURL.path
+        // Purely lexical: Foundation's standardization rewrites `/private/...` on some OS releases, which would
+        // make the same path normalize differently across systems. Symlinks are never resolved here.
+        guard path.unicodeScalars.first == "/" else {
+            return URL(fileURLWithPath: path).standardizedFileURL.path
+        }
+        var components: [Substring.UnicodeScalarView] = []
+        for component in path.unicodeScalars.split(separator: "/", omittingEmptySubsequences: true) {
+            if component.elementsEqual(".".unicodeScalars) { continue }
+            if component.elementsEqual("..".unicodeScalars) {
+                if !components.isEmpty { components.removeLast() }
+                continue
+            }
+            components.append(component)
+        }
+        guard !components.isEmpty else { return "/" }
+        var result = String.UnicodeScalarView()
+        for component in components {
+            result.append("/")
+            result.append(contentsOf: component)
+        }
+        return String(result)
     }
 
     public func relativePath(of candidatePath: String) -> String? {
