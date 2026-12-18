@@ -12,6 +12,7 @@ Facts below were taken from `git tag`, `git log -1 --format=%cs <tag>`, `gh rele
 
 | Version | Status | Date | Channel |
 | --- | --- | --- | --- |
+| [0.2.5](#025) | **prepared, not published** | 2026-12-18 | macOS faster background agent recovery after an upgrade; Rust source only, published preview unchanged at 0.2.0 build 29 |
 | [0.2.4](#024) | **published prerelease; Sparkle feed and Homebrew cask updated; feed verified publicly** | 2026-12-18 | macOS UI smoothness, quieter Overview, lexical path matching fix; Rust source only, published preview unchanged at 0.2.0 build 29 |
 | [0.2.3](#023) | **published prerelease; Sparkle feed and Homebrew cask updated and verified; real Homebrew upgrade from 0.2.2 observed** | 2026-10-22 | macOS Settings/templates/navigation polish and website/privacy updates; Rust source only, published preview unchanged at 0.2.0 build 29 |
 | [0.2.2](#022) | **published prerelease; Sparkle feed and Homebrew cask updated and verified** | 2026-10-22 | macOS (fixes launch crash after `brew upgrade`); Rust preview unchanged at 0.2.0 |
@@ -26,6 +27,32 @@ Facts below were taken from `git tag`, `git log -1 --format=%cs <tag>`, `gh rele
 Published macOS releases so far are **GitHub prereleases** with ad-hoc signed, **not notarized** DMGs: the `release` Environment holds no Apple credentials, so `signing=auto` selects the ad-hoc mode ([.github/DEPLOYMENT.md](.github/DEPLOYMENT.md), ADR 0004/0005/0009). No Developer ID release has been produced. First-install Gatekeeper approval is required. The Rust preview uses unsigned archives and a separately authenticated feed; a prerelease hosting page alone does not make that feed live.
 
 **Current scope (2026-10-29): macOS-only public release focus.** Windows and Linux development and new publishing are paused while macOS stabilizes. The historical 0.2.0 Rust preview is not recommended for new public installs; its release links, immutable assets, existing signed feed and key are preserved for installed preview users. This is a scope pause, not a release withdrawal or asset deletion. The [Rust status matrix](rust/README.md#status-matrix) retains implementation/CI evidence; [PLAN.md](PLAN.md#macos-023-completed-and-remaining-work) records remaining Mac validation and paused platform gates. SignPath declined; Store MSIX was researched only, not built, and Linux native desktop acceptance/distribution trust remain pending.
+
+## 0.2.5
+
+**Status:** prepared, not published.
+
+**Date:** 2026-12-18 (preparation date). Publication date: not yet published.
+
+**Tag and commit:** tag `v0.2.5` not yet created; it will point at the merge commit of the release PR (changes merged in PR #36).
+
+**Why this version number:** patch release that shortens the background agent's recovery after an upgrade. No product-contract change. All source versions are aligned at 0.2.5 (packager default, Swift agent health default and its two assertions, eleven Rust workspace manifests plus `rust/ui`, Tauri and both lockfiles); this does not rebuild or republish the Linux/Windows developer preview.
+
+**Artifacts and signing:** not built yet. Expected: `TinyPrune-0.2.5.dmg` and `TinyPrune-0.2.5-homebrew.dmg` with `.sha256` sidecars, ad-hoc signed, not notarized, GitHub prerelease, via the protected `release` workflow and existing EdDSA key.
+
+**SHA-256:** n/a (not built).
+
+**Build numbers:** n/a (assigned by the `release.yml` run number; must exceed 27).
+
+**Highlights:** macOS refuses the first launch of the agent after its executable changed (ad-hoc builds pin the code hash), the `Launch Constraint Violation` report seen after upgrades. The app used to take 37-52 s to recover; it now registers the agent again once macOS has refreshed (15 s) and no longer kills a freshly started agent, and the agent answered after about 21 s in a local 0.2.3 to 0.2.4 swap test. The one refused launch and its crash report remain. See [CHANGELOG](CHANGELOG.md#025---2026-12-18).
+
+**Verification:** on the PR source: 60 Swift tests, UI snapshots 134/134, engine and domain smokes, CI green on PR #36. Release run, feed and tap: not yet run.
+
+**Workflow runs:** none yet.
+
+**Known issues / not verified:** a real `brew upgrade` and Sparkle in-app upgrade; the refused first spawn and its crash report; Developer ID/notarization; the 15 s refresh delay was measured on one macOS 27 Mac.
+
+**Rollback or withdrawal:** n/a, not published. Supersede a defective release with a higher version through the normal procedure.
 
 ## 0.2.4
 
