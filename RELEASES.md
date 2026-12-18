@@ -12,6 +12,7 @@ Facts below were taken from `git tag`, `git log -1 --format=%cs <tag>`, `gh rele
 
 | Version | Status | Date | Channel |
 | --- | --- | --- | --- |
+| [0.2.4](#024) | **prepared, not published** | 2026-12-18 | macOS UI smoothness, quieter Overview, lexical path matching fix; Rust source only, published preview unchanged at 0.2.0 build 29 |
 | [0.2.3](#023) | **published prerelease; Sparkle feed and Homebrew cask updated and verified; real Homebrew upgrade from 0.2.2 observed** | 2026-10-22 | macOS Settings/templates/navigation polish and website/privacy updates; Rust source only, published preview unchanged at 0.2.0 build 29 |
 | [0.2.2](#022) | **published prerelease; Sparkle feed and Homebrew cask updated and verified** | 2026-10-22 | macOS (fixes launch crash after `brew upgrade`); Rust preview unchanged at 0.2.0 |
 | [0.2.1](#021) | **published prerelease; defective: app crashes on launch after `brew upgrade` (fixed in 0.2.2)** | 2026-10-22 | macOS (agent re-registration fix after `brew upgrade`); Rust preview unchanged at 0.2.0 |
@@ -25,6 +26,32 @@ Facts below were taken from `git tag`, `git log -1 --format=%cs <tag>`, `gh rele
 Published macOS releases so far are **GitHub prereleases** with ad-hoc signed, **not notarized** DMGs: the `release` Environment holds no Apple credentials, so `signing=auto` selects the ad-hoc mode ([.github/DEPLOYMENT.md](.github/DEPLOYMENT.md), ADR 0004/0005/0009). No Developer ID release has been produced. First-install Gatekeeper approval is required. The Rust preview uses unsigned archives and a separately authenticated feed; a prerelease hosting page alone does not make that feed live.
 
 **Current scope (2026-10-29): macOS-only public release focus.** Windows and Linux development and new publishing are paused while macOS stabilizes. The historical 0.2.0 Rust preview is not recommended for new public installs; its release links, immutable assets, existing signed feed and key are preserved for installed preview users. This is a scope pause, not a release withdrawal or asset deletion. The [Rust status matrix](rust/README.md#status-matrix) retains implementation/CI evidence; [PLAN.md](PLAN.md#macos-023-completed-and-remaining-work) records remaining Mac validation and paused platform gates. SignPath declined; Store MSIX was researched only, not built, and Linux native desktop acceptance/distribution trust remain pending.
+
+## 0.2.4
+
+**Status:** prepared, not published.
+
+**Date:** 2026-12-18 (preparation date). Publication date: not yet published.
+
+**Tag and commit:** tag `v0.2.4` not yet created; it will point at the merge commit of the release PR.
+
+**Why this version number:** patch release for macOS UI smoothness fixes, a quieter Overview and a path-matching fix for macOS releases whose Foundation resolves `/private/...` and enumerator paths. No product-contract change. All source versions are aligned at 0.2.4 (packager default, Swift agent health default and its two assertions, eleven Rust workspace manifests plus `rust/ui`, Tauri and both lockfiles); this does not rebuild or republish the Linux/Windows developer preview.
+
+**Artifacts and signing:** not built yet. Expected: `TinyPrune-0.2.4.dmg` and `TinyPrune-0.2.4-homebrew.dmg` with `.sha256` sidecars, ad-hoc signed, not notarized, GitHub prerelease, via the protected `release` workflow and existing EdDSA key.
+
+**SHA-256:** n/a (not built).
+
+**Build numbers:** n/a (assigned by the `release.yml` run number; must exceed 26).
+
+**Highlights:** refreshes that find nothing new no longer re-render or reload pages; Upcoming and the Why inspector reload on content changes; ledger sizes publish in batches; Overview and Settings lose count-up, pulse and hover effects. `RuleScope.normalized` is purely lexical and enumerated paths are mapped back onto the rule's path, fixing the `paths.jsonl` golden case on newer macOS and matching under symlinked locations such as `/var`. A Swift 6 data race in the indexer is removed. See [CHANGELOG](CHANGELOG.md#024---2026-12-18).
+
+**Verification:** on the PR source, before the version bump: 60 Swift tests in 9 suites including golden fixtures, domain and engine smokes, UI snapshots (130 assertions, 0 failed), `cargo test --locked` and clippy. Release run, feed and tap: not yet run.
+
+**Workflow runs:** none yet.
+
+**Known issues / not verified:** live-app manual smoke of the smoothness changes; real-Xcode toolchain build; production Sparkle in-app installation; Developer ID/notarization; the first-spawn agent launch-constraint termination described under 0.2.3 remains unresolved.
+
+**Rollback or withdrawal:** n/a, not published. Supersede a defective release with a higher version through the normal procedure.
 
 ## 0.2.3
 

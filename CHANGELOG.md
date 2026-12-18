@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.4 - 2026-12-18
+
 - Smoother macOS app: a refresh that found nothing new no longer re-renders or reloads pages. The Why inspector, Upcoming list, and ledger reload only when the schedule or policy changed (open inspectors keep their size and confirmation state), the ledger shows stored numbers immediately instead of counting up from zero, size measurement updates the ledger in batches without re-rendering other pages, Settings shows loading or saving in a fixed header instead of shifting the form, and font lookups are cached.
 - Quieter Overview: the header drops the "Updated" timestamp, the ledger drops its secondary captions and animations (details moved to tooltips), and Overview rows lose the icons, rings and hover fills that implied they were clickable.
 - Fix path matching on macOS releases where Foundation resolves `/private/...` or reports enumerated children under a resolved path. `RuleScope.normalized` is now purely lexical (matching the shared golden fixtures and the Rust core), and folders, previews, Keep checks and the indexer map enumerated paths back onto the rule's own path, so roots under symlinked locations such as `/var` or `/tmp` match consistently. Fixes the failing `paths.jsonl` golden case. Also removes a Swift 6 data race in the indexer's unreadable-folder bookkeeping.
