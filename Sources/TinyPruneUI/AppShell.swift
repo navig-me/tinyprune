@@ -128,14 +128,9 @@ package struct TinyPruneRootView: View {
 
     private var header: some View {
         HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(router.selection?.rawValue ?? "Overview")
-                    .font(Typography.pageTitle)
-                    .accessibilityAddTraits(.isHeader)
-                Text(statusText)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
+            Text(router.selection?.rawValue ?? "Overview")
+                .font(Typography.pageTitle)
+                .accessibilityAddTraits(.isHeader)
             Spacer()
             if model.pruningHaltedReason != nil {
                 Pill(text: "Pruning stopped", color: PrunePalette.caution)
@@ -145,7 +140,7 @@ package struct TinyPruneRootView: View {
             RefreshButton()
         }
         .padding(.horizontal, 32)
-        .padding(.vertical, 22)
+        .padding(.vertical, 18)
     }
 
     @ViewBuilder
@@ -198,17 +193,6 @@ package struct TinyPruneRootView: View {
             PruneEmptyState(title: "No local state", message: "Refresh to load TinyPrune rules from the local agent.", symbol: "arrow.clockwise")
                 .padding(32)
         }
-    }
-
-    private var statusText: String {
-        if model.isLoading { return "Connecting to the local agent" }
-        if model.overview != nil, model.connectionIssue != nil {
-            return "Agent unreachable · Last updated \(model.refreshedAt?.formatted(date: .omitted, time: .shortened) ?? "earlier")"
-        }
-        if let refreshedAt = model.refreshedAt {
-            return "Local agent connected · Updated \(refreshedAt.formatted(date: .omitted, time: .shortened))"
-        }
-        return "Local-first file lifetimes"
     }
 }
 

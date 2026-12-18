@@ -116,6 +116,7 @@ public final class LocalTrashFileAccess: TrashFileAccess, @unchecked Sendable {
         let keptInodes = Set(identityKeeps.compactMap { $0.identity?.resourceIdentifier })
 
         var enumerationError: Error?
+        let rebaser = EnumerationPathRebaser(scopePath: rootPath)
         guard let enumerator = fileManager.enumerator(
             at: URL(fileURLWithPath: rootPath, isDirectory: true),
             includingPropertiesForKeys: nil,
@@ -133,7 +134,7 @@ public final class LocalTrashFileAccess: TrashFileAccess, @unchecked Sendable {
             visited += 1
             if visited > budget.maxEntries { return .indeterminate }
             if visited % 256 == 0, budget.clock.now() >= budget.deadline { return .indeterminate }
-            let childPath = RuleScope.normalized(childURL.path)
+            let childPath = rebaser.path(for: childURL)
 
             if protectHiddenFiles, ItemMatcher.isHiddenName(childURL.lastPathComponent) {
                 return .protected

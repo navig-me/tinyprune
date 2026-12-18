@@ -103,8 +103,8 @@ struct RulePreviewer: Sendable {
         let scopePath = rule.scope.path
         // Reject symlinked ancestors as well as a symlink at the scope itself. Lexical root containment alone
         // would otherwise allow a scope such as managed/link/to/an/outside/folder.
-        var checkedURL = rootURL.standardizedFileURL
-        let rootPath = checkedURL.path
+        let rootPath = RuleScope.normalized(rootURL.path)
+        var checkedURL = URL(fileURLWithPath: rootPath)
         guard scopePath == rootPath || scopePath.hasPrefix(rootPath + "/") else {
             throw RulePreviewError.invalidRequest("The rule's folder must be inside an available managed folder.")
         }
@@ -159,6 +159,7 @@ struct RulePreviewer: Sendable {
 
         let recursive = rule.scope.recursive
         let traversalFailure = PreviewTraversalFailure()
+        let rebaser = EnumerationPathRebaser(scopePath: scopePath)
         guard let enumerator = FileManager.default.enumerator(
             at: URL(fileURLWithPath: scopePath, isDirectory: true),
             includingPropertiesForKeys: [.isSymbolicLinkKey],
@@ -192,7 +193,7 @@ struct RulePreviewer: Sendable {
                 // actual directory; calling it on a link/file can skip an unrelated next directory.
                 if values?.isSymbolicLink == true { continue }
                 if !recursive && values?.isDirectory == true { enumerator.skipDescendants() }
-                batch.append(child)
+                batch.append(URL(fileURLWithPath: rebaser.path(for: child)))
             }
             try traversalFailure.check()
             for child in batch {

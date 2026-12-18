@@ -18,6 +18,8 @@ package enum PruneDesign {
     package static func motion(_ reduced: Bool) -> Animation? {
         reduced ? nil : .spring(response: 0.30, dampingFraction: 0.86)
     }
+    /// The one border colour for the page's single filled surface.
+    package static let hairline = PrunePalette.plum.opacity(0.09)
 }
 
 package struct PruneButtonStyle: ButtonStyle {
@@ -92,6 +94,11 @@ extension View {
     package func pruneEntrance(_ index: Int = 0) -> some View { modifier(Entrance(index: index)) }
     package func pruneAnimation<Value: Equatable>(value: Value) -> some View { modifier(StateMotion(value: value)) }
     package func pruneBounce(value: Bool) -> some View { modifier(SymbolResponse(value: value)) }
+    /// A filled panel with a hairline edge. Use once per page; lists elsewhere are plain rows with dividers.
+    func pruneSurface() -> some View {
+        background(PrunePalette.row, in: RoundedRectangle(cornerRadius: PruneDesign.Radius.panel))
+            .overlay { RoundedRectangle(cornerRadius: PruneDesign.Radius.panel).strokeBorder(PruneDesign.hairline) }
+    }
 }
 
 private struct StateMotion<Value: Equatable>: ViewModifier {
@@ -153,8 +160,7 @@ struct PruneEmptyState: View {
             Text(title).font(Typography.panelTitle).accessibilityAddTraits(.isHeader)
             Text(message).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(24).frame(maxWidth: .infinity, alignment: .leading)
-        .background(PrunePalette.row, in: RoundedRectangle(cornerRadius: PruneDesign.Radius.panel))
+        .padding(.vertical, 16).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

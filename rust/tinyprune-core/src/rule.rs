@@ -56,8 +56,7 @@ impl ItemKind {
     }
 }
 
-/// Lexical path normalization equivalent to `URL(fileURLWithPath:).standardizedFileURL.path` for absolute
-/// paths: collapses `//`, `.`, `..` (never above `/`) and trailing slashes. Symlinks are never resolved.
+/// Lexical path normalization, the twin of Swift's `RuleScope.normalized` for absolute paths: collapses `//`, `.`, `..` (never above `/`) and trailing slashes. Symlinks are never resolved.
 pub fn normalize_path(path: &str) -> String {
     let mut stack: Vec<&str> = Vec::new();
     for component in path.split('/') {

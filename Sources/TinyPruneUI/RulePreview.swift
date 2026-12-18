@@ -173,7 +173,7 @@ struct RulePreviewResultView: View {
                     Text("Soonest \(preview.samples.count) to be pruned")
                         .font(.manropeCaptionSemibold).foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(preview.samples.enumerated()), id: \.offset) { index, sample in
+                        ForEach(Array(preview.samples.enumerated()), id: \.offset) { _, sample in
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
                                 PathText(path: sample.path)
                                 Spacer(minLength: 8)
@@ -186,8 +186,6 @@ struct RulePreviewResultView: View {
                                     .frame(minWidth: 62, alignment: .trailing)
                             }
                             .padding(.vertical, 4)
-                            .pruneEntrance(index)
-                            .pruneHover()
                             Divider()
                         }
                     }

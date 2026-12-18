@@ -6,6 +6,34 @@ import TinyPruneEngine
 import TinyPruneIPC
 import TinyPrunePersistence
 
+/// Locations the enumerator could not read. The enumerator reports through an error handler that Swift 6 treats as
+/// a separate region, so the bookkeeping lives behind a lock instead of in captured local variables.
+private final class UnreadableLocations: @unchecked Sendable {
+    private static let limit = 256
+    private let lock = NSLock()
+    private var first: Error?
+    private var recorded: Set<String> = []
+    private var overflow = false
+
+    /// Returns false once more than `limit` distinct locations failed, so the caller stops tolerating them.
+    func record(_ path: String, error: Error) -> Bool {
+        lock.withLock {
+            if first == nil { first = error }
+            if recorded.contains(path) { return true }
+            guard recorded.count < Self.limit else {
+                overflow = true
+                return false
+            }
+            recorded.insert(path)
+            return true
+        }
+    }
+
+    var firstError: Error? { lock.withLock { first } }
+    var overflowed: Bool { lock.withLock { overflow } }
+    var paths: Set<String> { lock.withLock { recorded } }
+}
+
 private final class AsyncMutex: @unchecked Sendable {
     private let lock = NSLock()
     private var locked = false
@@ -725,10 +753,10 @@ public actor ManagedRootIndexer {
     }
 
     private func existingProjectScanParent(for path: String, root: ManagedRoot) -> URL? {
-        let parent = URL(fileURLWithPath: path).deletingLastPathComponent().standardizedFileURL
-        guard isWithinManagedRoot(parent.path, rootPath: root.path),
-              fileManager.fileExists(atPath: parent.path) else { return nil }
-        return parent
+        let parentPath = RuleScope.normalized(URL(fileURLWithPath: path).deletingLastPathComponent().path)
+        guard isWithinManagedRoot(parentPath, rootPath: root.path),
+              fileManager.fileExists(atPath: parentPath) else { return nil }
+        return URL(fileURLWithPath: parentPath)
     }
 
     private func refreshDeadlines(atOrBelow path: String, snapshot: PolicySnapshot) async throws {
@@ -1040,7 +1068,7 @@ public actor ManagedRootIndexer {
             entries: indexedEntries,
             duration: ProcessInfo.processInfo.systemUptime - scanStarted,
             cpu: max(0, processCPUSeconds() - cpuStarted),
-            fullTree: !includeRoot && url.standardizedFileURL.path == root.path,
+            fullTree: !includeRoot && RuleScope.normalized(url.path) == root.path,
             residentBytes: usage.residentBytes
         )
         onDeadlinesChanged()
@@ -1087,25 +1115,14 @@ public actor ManagedRootIndexer {
 
         // Preserve known schedules below unreadable locations while indexing accessible items.
         // Project inactivity requires a complete activity view and therefore fails closed.
-        var firstUnreadable: Error?
-        var unreadablePaths: Set<String> = []
-        var unreadableOverflow = false
-        func recordUnreadable(_ path: String, error: Error) -> Bool {
-            if firstUnreadable == nil { firstUnreadable = error }
-            if unreadablePaths.contains(path) { return true }
-            guard unreadablePaths.count < 256 else {
-                unreadableOverflow = true
-                return false
-            }
-            unreadablePaths.insert(path)
-            return true
-        }
+        let unreadable = UnreadableLocations()
+        let rebaser = EnumerationPathRebaser(scopePath: RuleScope.normalized(url.path))
         guard let enumerator = fileManager.enumerator(
             at: url,
             includingPropertiesForKeys: [],
             options: [],
             errorHandler: { failedURL, error in
-                recordUnreadable(failedURL.standardizedFileURL.path, error: error)
+                unreadable.record(rebaser.path(for: failedURL), error: error)
             }
         ) else {
             throw CocoaError(.fileReadUnknown)
@@ -1114,10 +1131,11 @@ public actor ManagedRootIndexer {
         while let childURL = enumerator.nextObject() as? URL {
             try checkScanCancellation(rootID: root.id, generation: generation)
             let inspected: RuleCandidate?
-            do { inspected = try await inspectIfIndexable(childURL.path) }
+            let childPath = rebaser.path(for: childURL)
+            do { inspected = try await inspectIfIndexable(childPath) }
             catch is CancellationError { throw CancellationError() }
             catch {
-                guard recordUnreadable(childURL.standardizedFileURL.path, error: error) else { throw error }
+                guard unreadable.record(childPath, error: error) else { throw error }
                 continue
             }
             guard let candidate = inspected else { continue }
@@ -1135,9 +1153,10 @@ public actor ManagedRootIndexer {
         }
 
         try checkScanCancellation(rootID: root.id, generation: generation)
-        if let firstUnreadable, tracksProjectActivity || unreadableOverflow { throw firstUnreadable }
+        let firstUnreadable = unreadable.firstError
+        if let firstUnreadable, tracksProjectActivity || unreadable.overflowed { throw firstUnreadable }
         try await persistProjectScanBatch(batches.take(), scanID: projectScanID, candidateScanID: candidateScanID)
-        for path in unreadablePaths {
+        for path in unreadable.paths {
             var cursor: String?
             repeat {
                 try checkScanCancellation(rootID: root.id, generation: generation)
@@ -1262,7 +1281,7 @@ public actor ManagedRootIndexer {
               !hasIgnoredProjectComponent(in: URL(fileURLWithPath: candidate.identity.pathHint).deletingLastPathComponent().path) else {
             return nil
         }
-        let path = URL(fileURLWithPath: candidate.identity.pathHint).deletingLastPathComponent().standardizedFileURL.path
+        let path = RuleScope.normalized(URL(fileURLWithPath: candidate.identity.pathHint).deletingLastPathComponent().path)
         guard isWithinManagedRoot(path, rootPath: managedRoot.path),
               let rootCandidate = try await inspectIfIndexable(path),
               rootCandidate.kind == .directory else { return nil }

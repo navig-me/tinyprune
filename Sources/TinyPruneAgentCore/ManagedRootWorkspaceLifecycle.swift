@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import TinyPruneDomain
 
 /// Workspace events require recovery, not an independent cleanup decision.
 enum ManagedRootWorkspaceEvent: Sendable, Equatable {
@@ -13,10 +14,10 @@ enum ManagedRootWorkspaceEvent: Sendable, Equatable {
             return rootPaths
         case .mounted(let volume), .unmounted(let volume):
             guard volume.isFileURL else { return [] }
-            let volumePath = volume.standardizedFileURL.path
+            let volumePath = RuleScope.normalized(volume.path)
             let prefix = volumePath == "/" ? "/" : volumePath + "/"
             return rootPaths.filter { path in
-                let rootPath = URL(fileURLWithPath: path).standardizedFileURL.path
+                let rootPath = RuleScope.normalized(path)
                 return rootPath == volumePath || rootPath.hasPrefix(prefix)
             }
         }

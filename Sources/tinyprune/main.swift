@@ -322,7 +322,7 @@ struct TinyPruneCLI {
 
     static func normalizedPath(_ raw: String) throws -> String {
         guard !raw.isEmpty else { throw CLIError.usage("A path must not be empty.") }
-        return URL(fileURLWithPath: raw).standardizedFileURL.path
+        return RuleScope.normalized(URL(fileURLWithPath: raw).path)
     }
 
     static func printJSON<Value: Encodable>(_ value: Value) throws {

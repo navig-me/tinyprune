@@ -139,7 +139,6 @@ struct ActivityPage: View {
                                 Spacer()
                             }
                             .padding(.vertical, 8)
-                            .pruneHover()
                             .transition(.opacity)
                             Divider()
                         }
@@ -185,7 +184,6 @@ struct TemplatesPage: View {
                             .accessibilityLabel("Use \(template.title) template")
                     }
                     .padding(.vertical, 16)
-                    .pruneHover()
                     Divider()
                 }
             }
@@ -495,16 +493,8 @@ struct SettingsPage: View {
                     Text("Grace, hidden-file protection, and history settings cannot be edited until settings are loaded.")
                         .font(.manropeCaption).foregroundStyle(.secondary)
                 }
-            } else if !model.hasLoadedSettings {
-                Section {
-                    ProgressView("Loading safety and history settings…")
-                }
-            } else if model.isSavingSettings {
-                Section {
-                    ProgressView("Saving settings…")
-                }
             }
-            Section("Safety") {
+            Section {
                 Toggle("Pause all rules", isOn: Binding(
                     get: { overview.policy.globallyPaused },
                     set: { paused in run { try await model.setGlobalPause(paused) } }
@@ -541,6 +531,15 @@ struct SettingsPage: View {
                     .font(.manropeCaption).foregroundStyle(.secondary)
                 Text("Everything TinyPrune removes goes to the macOS Trash, where it stays until you or macOS empty it. Keep always takes precedence.")
                     .font(.manropeCaption).foregroundStyle(.secondary)
+            } header: {
+                // The loading and saving state lives in a header that is always there, so the form never shifts.
+                HStack(spacing: 8) {
+                    Text("Safety")
+                    if model.settingsIssue == nil, !model.hasLoadedSettings || model.isSavingSettings {
+                        ProgressView().controlSize(.mini)
+                        Text(model.isSavingSettings ? "Saving" : "Loading").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
             }
             Section("Storage") {
                 LabeledContent("Scheduled items", value: overview.indexedItems.formatted())
