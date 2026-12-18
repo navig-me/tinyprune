@@ -99,6 +99,31 @@ do {
     phase("first run on an empty agent")
     let emptyAgent = try await LiveAgent(directory: tempAgentDirectory.appendingPathComponent("empty"))
     do {
+        // A job whose launch constraint went stale after an upgrade refuses every spawn until it is registered
+        // again. The app must register it again first, not kickstart it or wait out launchd's throttle.
+        let staleJobServices = StubServices(status: .enabled)
+        let staleJobTransport = RefusesUntilReregisteredTransport(base: emptyAgent.transport)
+        staleJobServices.onRestart = { staleJobTransport.markReregistered() }
+        let staleJobModel = AgentViewModel(transport: staleJobTransport, services: staleJobServices, postsNotifications: false)
+        await staleJobModel.refresh()
+        Check.expect(staleJobServices.restartCalls == 1 && staleJobServices.kickstartCalls == 0,
+                     "a job refused after an upgrade is registered again before any kickstart")
+        Check.expect(staleJobModel.policy != nil && staleJobModel.connectionIssue == nil, "the agent answers right after the job is registered again")
+
+        // Right after the first registration launchd still refuses a second one, so the app waits out the refresh
+        // delay before registering again (here 1.5 s instead of the real 15 s).
+        let freshJobServices = StubServices(status: .enabled)
+        freshJobServices.reconcileRegisters = true
+        let freshJobTransport = RefusesUntilReregisteredTransport(base: emptyAgent.transport)
+        let registeredAgentAt = Date()
+        let secondRegistration = LockedValue<Date?>(nil)
+        freshJobServices.onRestart = { secondRegistration.set(Date()); freshJobTransport.markReregistered() }
+        let freshJobModel = AgentViewModel(transport: freshJobTransport, services: freshJobServices, postsNotifications: false, launchConstraintRefresh: 1.5)
+        await freshJobModel.refresh()
+        let waited = secondRegistration.get().map { $0.timeIntervalSince(registeredAgentAt) } ?? 0
+        Check.expect(freshJobServices.restartCalls == 1 && waited >= 1.5, "a job registered moments ago is registered again only after the launch-constraint refresh delay")
+        Check.expect(freshJobModel.policy != nil, "the agent answers once the delayed registration happened")
+
         let model = emptyAgent.model(services: StubServices(status: .enabled))
         let router = AppRouter()
         defaults.set(false, forKey: "onboardingCompleted")
