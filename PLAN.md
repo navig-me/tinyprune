@@ -4,7 +4,7 @@
 
 Deliver the deterministic, local-first macOS v1 in `spec.md`: lifecycle rules schedule candidates and only move verified eligible items to the macOS Trash. No permanent deletion, network dependency, account, content inspection, agentic features, or generic system-cleaner functionality.
 
-**Current release:** macOS 0.2.3 (build 26), universal for macOS 14+ on Apple silicon and Intel; ad-hoc signed, not notarized. Public release work focuses on stabilizing macOS.
+**Current release:** macOS 0.2.4 (build 27), universal for macOS 14+ on Apple silicon and Intel; ad-hoc signed, not notarized. Public release work focuses on stabilizing macOS.
 
 ## Cross-platform core (paused)
 
