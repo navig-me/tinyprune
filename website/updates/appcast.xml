@@ -4,6 +4,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>TinyPrune</title>
         <item>
+            <title>0.2.4</title>
+            <pubDate>Fri, 18 Dec 2026 03:41:22 +0000</pubDate>
+            <sparkle:version>27</sparkle:version>
+            <sparkle:shortVersionString>0.2.4</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:releaseNotesLink sparkle:edSignature="CXwHqCmUohRbjNJG5cEx/5XUdYccXDGjbKJMHZzOeYNgpu+wByxFXv1u4pza7xf4sE58nrXGqipQyVTCLEFKBQ==" sparkle:length="3985">https://tinyprune.com/updates/0.2.4.html</sparkle:releaseNotesLink>
+            <enclosure url="https://github.com/navig-me/tinyprune/releases/download/v0.2.4/TinyPrune-0.2.4.dmg" length="12191484" type="application/octet-stream" sparkle:edSignature="ewrc8Y7LwWhydK3RoVBt2XEz/Zv8+PZ9obPUUoI/lbzGQdH/Ywhq1hsr36jGCBooUDlO058aysnfibmY/NLKCg=="></enclosure>
+        </item>
+        <item>
             <title>0.2.3</title>
             <pubDate>Thu, 22 Oct 2026 07:22:09 +0000</pubDate>
             <sparkle:version>26</sparkle:version>
@@ -140,6 +149,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: AdpAZ4vXfErVMl/DF/xyst5hiCgCLVQok1vy+gRkNUWCFH+HZsT2NTT/ENjtuSotGFS0hCuYbkb+/A14/1/kCg==
-length: 13287
+edSignature: gxOYxNuh0chQeRMd/eRZMV+xfjk+xhulo3MpChengIWzgB9izrY4oWCosn2EbLeNpu/LxfYCFG1/Cr5CA1duDg==
+length: 14142
 -->

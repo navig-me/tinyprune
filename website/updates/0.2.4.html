@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>TinyPrune 0.2.4</title><style>body{font:14px -apple-system,BlinkMacSystemFont,sans-serif;line-height:1.5;margin:20px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}</style><body><h2>TinyPrune 0.2.4</h2><p>Choose Install Update to download, verify and install this release. TinyPrune will relaunch when it finishes. Your rules and settings are kept.</p><pre>## What&#x27;s changed
+
+- Smoother macOS app: a refresh that found nothing new no longer re-renders or reloads pages. The Why inspector, Upcoming list, and ledger reload only when the schedule or policy changed (open inspectors keep their size and confirmation state), the ledger shows stored numbers immediately instead of counting up from zero, size measurement updates the ledger in batches without re-rendering other pages, Settings shows loading or saving in a fixed header instead of shifting the form, and font lookups are cached.
+- Quieter Overview: the header drops the &quot;Updated&quot; timestamp, the ledger drops its secondary captions and animations (details moved to tooltips), and Overview rows lose the icons, rings and hover fills that implied they were clickable.
+- Fix path matching on macOS releases where Foundation resolves `/private/...` or reports enumerated children under a resolved path. `RuleScope.normalized` is now purely lexical (matching the shared golden fixtures and the Rust core), and folders, previews, Keep checks and the indexer map enumerated paths back onto the rule&#x27;s own path, so roots under symlinked locations such as `/var` or `/tmp` match consistently. Fixes the failing `paths.jsonl` golden case. Also removes a Swift 6 data race in the indexer&#x27;s unreadable-folder bookkeeping.
+- Website: add search guides under tinyprune.com/guides/ (Downloads, screenshots, `node_modules`, AI agent clutter, Xcode DerivedData, package caches, files older than N days, Preview) and a Hazel alternative page, with a keyword line under the homepage heading and a guides section. Move the documentation to tinyprune.com/docs/; docs.tinyprune.com now permanently redirects there (`docs/_redirects`), keeping `#anchor` deep links working. README gains a quick start and guide links.
+- Focus public distribution on macOS while stability work continues. Remove Windows/Linux download buttons and public install promotion; pause new Rust feed publication while retaining historical preview assets and the signed feed for existing installs.
+- Consolidate completed work and pending macOS validation, agent launch-constraint investigation, Windows signing/MSIX research, and Linux desktop acceptance in PLAN.md and the release documentation.
+
+## Install and trust
+
+This preview is ad-hoc signed, NOT Developer ID signed, and NOT notarized. Download only from this repository and verify the SHA-256 checksum.
+
+On macOS 15 Sequoia and macOS 26 Tahoe: copy TinyPrune.app into /Applications, try opening it once, dismiss the Gatekeeper alert, then open System Settings &gt; Privacy &amp; Security &gt; Open Anyway. Confirm Open and authenticate if prompted. Control-click Open is not a substitute on these macOS versions.
+
+If you deliberately trust this preview and Open Anyway is unavailable, run exactly:
+
+    xattr -dr com.apple.quarantine /Applications/TinyPrune.app
+
+Then open /Applications/TinyPrune.app again. This removes quarantine, not proof of safety; it does not notarize the app. Finder extension and launch-at-login may need separate approval in System Settings &gt; General &gt; Login Items &amp; Extensions. Direct builds with a configured update public key support EdDSA-authenticated in-app updates; without that key, download updates manually. Homebrew updates only through the cask. EdDSA authentication is not Apple trust or notarization. Preview signing does not guarantee Finder extension or login-item activation on every Mac.
+
+</pre></body></html>
