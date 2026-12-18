@@ -12,7 +12,7 @@ Facts below were taken from `git tag`, `git log -1 --format=%cs <tag>`, `gh rele
 
 | Version | Status | Date | Channel |
 | --- | --- | --- | --- |
-| [0.2.5](#025) | **prepared, not published** | 2026-12-18 | macOS faster background agent recovery after an upgrade; Rust source only, published preview unchanged at 0.2.0 build 29 |
+| [0.2.5](#025) | **published prerelease; Sparkle feed and Homebrew cask updated; feed verified publicly** | 2026-12-18 | macOS faster background agent recovery after an upgrade; Rust source only, published preview unchanged at 0.2.0 build 29 |
 | [0.2.4](#024) | **published prerelease; Sparkle feed and Homebrew cask updated; feed verified publicly** | 2026-12-18 | macOS UI smoothness, quieter Overview, lexical path matching fix; Rust source only, published preview unchanged at 0.2.0 build 29 |
 | [0.2.3](#023) | **published prerelease; Sparkle feed and Homebrew cask updated and verified; real Homebrew upgrade from 0.2.2 observed** | 2026-10-22 | macOS Settings/templates/navigation polish and website/privacy updates; Rust source only, published preview unchanged at 0.2.0 build 29 |
 | [0.2.2](#022) | **published prerelease; Sparkle feed and Homebrew cask updated and verified** | 2026-10-22 | macOS (fixes launch crash after `brew upgrade`); Rust preview unchanged at 0.2.0 |
@@ -30,29 +30,29 @@ Published macOS releases so far are **GitHub prereleases** with ad-hoc signed, *
 
 ## 0.2.5
 
-**Status:** prepared, not published.
+**Status:** published prerelease (GitHub prerelease; ad-hoc signed, not notarized); Sparkle feed live and publicly verified; Homebrew cask at 0.2.5. Sparkle in-app installation and a real `brew upgrade` were **not** verified.
 
-**Date:** 2026-12-18 (preparation date). Publication date: not yet published.
+**Date:** 2026-12-18 (preparation date). Published 2026-12-18.
 
-**Tag and commit:** tag `v0.2.5` not yet created; it will point at the merge commit of the release PR (changes merged in PR #36).
+**Tag and commit:** tag `v0.2.5` points to `f842e0d` (merge of release PR #37; changes merged in PR #36).
 
 **Why this version number:** patch release that shortens the background agent's recovery after an upgrade. No product-contract change. All source versions are aligned at 0.2.5 (packager default, Swift agent health default and its two assertions, eleven Rust workspace manifests plus `rust/ui`, Tauri and both lockfiles); this does not rebuild or republish the Linux/Windows developer preview.
 
-**Artifacts and signing:** not built yet. Expected: `TinyPrune-0.2.5.dmg` and `TinyPrune-0.2.5-homebrew.dmg` with `.sha256` sidecars, ad-hoc signed, not notarized, GitHub prerelease, via the protected `release` workflow and existing EdDSA key.
+**Artifacts and signing:** `TinyPrune-0.2.5.dmg` and `TinyPrune-0.2.5-homebrew.dmg` with `.sha256` sidecars, ad-hoc signed, not notarized, GitHub prerelease, via the protected `release` workflow and existing EdDSA key.
 
-**SHA-256:** n/a (not built).
+**SHA-256:** `TinyPrune-0.2.5.dmg` `cc309214439151814b2fe2796890ca7c31570eeadb32f48bdaa0f6410e2ac593`; `TinyPrune-0.2.5-homebrew.dmg` `cb1f3cbf7ed3a8f61b8ad6f6cba930bba250767014457c4bd6d4950fd2253672`. Both verified with `shasum -a 256 -c` against the downloaded sidecars.
 
-**Build numbers:** n/a (assigned by the `release.yml` run number; must exceed 27).
+**Build numbers:** macOS build **28** (Sparkle `CFBundleVersion`, the `release.yml` run number). The appcast lists 0.2.5 / build 28 first, retaining builds 27, 26, 25, 24, 23 and 22. Linux/Windows downloads and the Rust feed are unchanged (`rust-preview-0.2.0`, build 29).
 
 **Highlights:** macOS refuses the first launch of the agent after its executable changed (ad-hoc builds pin the code hash), the `Launch Constraint Violation` report seen after upgrades. The app used to take 37-52 s to recover; it now registers the agent again once macOS has refreshed (15 s) and no longer kills a freshly started agent, and the agent answered after about 21 s in a local 0.2.3 to 0.2.4 swap test. The one refused launch and its crash report remain. See [CHANGELOG](CHANGELOG.md#025---2026-12-18).
 
-**Verification:** on the PR source: 60 Swift tests, UI snapshots 134/134, engine and domain smokes, CI green on PR #36. Release run, feed and tap: not yet run.
+**Verification:** on the PR source: 60 Swift tests, UI snapshots 134/134, engine and domain smokes, CI green on PR #36. CI on the exact release PR source (#37): all jobs passed. Feed PR #38 reviewed (build 28 above 27, older entries retained, DMG enclosure length 12192970 equals the release asset size) and merged; Pages deployment passed and the live appcast lists 0.2.5 / build 28 first. Protected `verify_public` [run 50242351072](https://github.com/navig-me/tinyprune/actions/runs/50242351072) passed. Homebrew: the release run's cask job did not open a tap PR (`HOMEBREW_TAP_TOKEN` unset), so the tap was updated by hand ([homebrew-tap PR #7](https://github.com/navig-me/homebrew-tap/pull/7), merged) with version, url and sha256 all updated; the cask url was downloaded and its sha256 equals the cask value.
 
-**Workflow runs:** none yet.
+**Workflow runs:** [release run 50240944803](https://github.com/navig-me/tinyprune/actions/runs/50240944803); `publish-update-feed.yml` verify run 50242351072. The `release`, `update-feed` and `cloudflare-pages-production` Environment gates were approved by the assistant under the owner's 2026-12-18 request (owner-authorized maintainer approval, not independent two-person review).
 
-**Known issues / not verified:** a real `brew upgrade` and Sparkle in-app upgrade; the refused first spawn and its crash report; Developer ID/notarization; the 15 s refresh delay was measured on one macOS 27 Mac.
+**Known issues / not verified:** a real `brew upgrade` and Sparkle in-app upgrade (the recovery fix was measured only with a local bundle swap); the refused first spawn and its crash report; Developer ID/notarization; the 15 s refresh delay was measured on one macOS 27 Mac.
 
-**Rollback or withdrawal:** n/a, not published. Supersede a defective release with a higher version through the normal procedure.
+**Rollback or withdrawal:** n/a, not withdrawn. Supersede a defective release with a higher version through the normal procedure.
 
 ## 0.2.4
 
